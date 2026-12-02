@@ -21,22 +21,14 @@ export const Route = createFileRoute("/skills")({
       },
       SEO.ogUrl,
     ],
-    links: [
-      SEO.canonical,
-      { rel: "preconnect", href: "https://fonts.googleapis.com" },
-      { rel: "preconnect", href: "https://fonts.gstatic.com", crossOrigin: "anonymous" },
-      {
-        rel: "stylesheet",
-        href: "https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@700;800&display=swap",
-      },
-    ],
+    links: [SEO.canonical],
   }),
   component: Skills,
 });
 
 function Skills() {
   return (
-    <main className="min-h-screen bg-black text-white">
+    <main className="min-h-screen bg-[#09090B] text-[#F4F4F5]">
       <SkillsSection />
     </main>
   );

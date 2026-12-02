@@ -1,53 +1,10 @@
 import { useRef, useEffect } from "react";
 import * as THREE from "three";
-import { EffectComposer } from "three/addons/postprocessing/EffectComposer.js";
-import { RenderPass } from "three/addons/postprocessing/RenderPass.js";
-import { UnrealBloomPass } from "three/addons/postprocessing/UnrealBloomPass.js";
-import { LineSegments2 } from "three/addons/lines/LineSegments2.js";
-import { LineSegmentsGeometry } from "three/addons/lines/LineSegmentsGeometry.js";
-import { LineMaterial } from "three/addons/lines/LineMaterial.js";
 
-// ═══════════════════════════════════════════════════════════════════
-// CẤU HÌNH — giữ nguyên giá trị từ Idea Demo/Home.html
-// ═══════════════════════════════════════════════════════════════════
-const VISIBLE_GRID_SIZE = 20;
-const GRID_SIZE         = 38;
-const CUBE_SIZE         = 6.2;
-const GRID_SPACING      = 10.2;
-const MIN_H             = 0.10;
-const MAX_H             = 6.0;
-const HOVER_R           = 15.0;
-const LERP_IN           = 0.16;
-const LERP_OUT          = 0.055;
-const BG_OPA            = 0.06;
-const BG_ARM            = 1.60;
-const FOG_START         = 40.0;
-const FOG_END           = 95.0;
-const LINE_THICKNESS    = 3.8;
-const BLOOM_STRENGTH    = 1.1;
-const BLOOM_RADIUS      = 0.38;
-const BLOOM_THRESHOLD   = 0.15;
-const BASE_H            = 0.15;
-const IDLE_MS           = 3000;
-const CAMERA_Y_OFFSET   = 20;
-
-const C_PINK   = new THREE.Color("#FF00FF");
-const C_PURPLE = new THREE.Color("#9900FF");
-const C_CYAN   = new THREE.Color("#00FFFF");
-const C_ORANGE = new THREE.Color("#FF6B6B");
-const C_YELLOW = new THREE.Color("#4A0E17");
-
-function neonColor(t: number): THREE.Color {
-  const c = new THREE.Color();
-  if (t < 0.5) return c.lerpColors(C_PINK, C_PURPLE, t * 2);
-  return c.lerpColors(C_PURPLE, C_CYAN, (t - 0.5) * 2);
-}
-
-function warmColor(t: number): THREE.Color {
-  return new THREE.Color().lerpColors(C_ORANGE, C_YELLOW, t);
-}
-
-// ─── Component ────────────────────────────────────────────────────
+/**
+ * Calm architectural obsidian + brushed-metal + vermilion (#E0461D) wireframe sculpture.
+ * Zero neon bloom, subtle mouse parallax, respects prefers-reduced-motion.
+ */
 export function HeroScene() {
   const canvasRef = useRef<HTMLCanvasElement>(null);
 
@@ -55,417 +12,284 @@ export function HeroScene() {
     const canvas = canvasRef.current;
     if (!canvas) return;
 
-    // Nạp màu tùy chỉnh từ localStorage hoặc dùng giá trị mặc định
-    const pinkHex = localStorage.getItem("home_cube_pink") || "#FF00FF";
-    const purpleHex = localStorage.getItem("home_cube_purple") || "#9900FF";
-    const cyanHex = localStorage.getItem("home_cube_cyan") || "#00FFFF";
-    const orangeHex = localStorage.getItem("home_cube_orange") || "#FF6B6B";
-    const yellowHex = localStorage.getItem("home_cube_yellow") || "#4A0E17";
+    const prefersReducedMotion =
+      typeof window !== "undefined" &&
+      window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-    const cPink = new THREE.Color(pinkHex);
-    const cPurple = new THREE.Color(purpleHex);
-    const cCyan = new THREE.Color(cyanHex);
-    const cOrange = new THREE.Color(orangeHex);
-    const cYellow = new THREE.Color(yellowHex);
-
-    // Nạp các biến scene tùy chỉnh từ localStorage hoặc dùng giá trị mặc định
-    const visibleGridSize = parseFloat(localStorage.getItem("scene_visible_grid_size") || "20");
-    const gridSize         = parseInt(localStorage.getItem("scene_grid_size") || "38");
-    const cubeSize         = parseFloat(localStorage.getItem("scene_cube_size") || "6.2");
-    const gridSpacing      = parseFloat(localStorage.getItem("scene_grid_spacing") || "10.2");
-    const minH             = parseFloat(localStorage.getItem("scene_min_h") || "0.10");
-    const maxH             = parseFloat(localStorage.getItem("scene_max_h") || "6.0");
-    const hoverR           = parseFloat(localStorage.getItem("scene_hover_r") || "15.0");
-    const lerpIn           = parseFloat(localStorage.getItem("scene_lerp_in") || "0.16");
-    const lerpOut          = parseFloat(localStorage.getItem("scene_lerp_out") || "0.055");
-    const bgOpa            = parseFloat(localStorage.getItem("scene_bg_opa") || "0.06");
-    const bgArm            = parseFloat(localStorage.getItem("scene_bg_arm") || "1.60");
-    const fogStart         = parseFloat(localStorage.getItem("scene_fog_start") || "40.0");
-    const fogEnd           = parseFloat(localStorage.getItem("scene_fog_end") || "95.0");
-    const lineThickness    = parseFloat(localStorage.getItem("scene_line_thickness") || "3.8");
-    const bloomStrength    = parseFloat(localStorage.getItem("scene_bloom_strength") || "1.1");
-    const bloomRadius      = parseFloat(localStorage.getItem("scene_bloom_radius") || "0.38");
-    const bloomThreshold   = parseFloat(localStorage.getItem("scene_bloom_threshold") || "0.15");
-    const baseH            = parseFloat(localStorage.getItem("scene_base_h") || "0.15");
-    const idleMs           = parseFloat(localStorage.getItem("scene_idle_ms") || "3000");
-    const cameraYOffset    = parseFloat(localStorage.getItem("scene_camera_y_offset") || "20");
-
-    // Trạng thái cube & cài đặt nâng cao của scene
-    const cubeSolidColor    = localStorage.getItem("scene_cube_solid_color") || "#010101";
-    const cubeMetalness     = parseFloat(localStorage.getItem("scene_cube_metalness") || "0.4");
-    const cubeRoughness     = parseFloat(localStorage.getItem("scene_cube_roughness") || "0.5");
-    const platformColor     = localStorage.getItem("scene_platform_color") || "#020202";
-    const platformMetalness = parseFloat(localStorage.getItem("scene_platform_metalness") || "0.2");
-    const platformRoughness = parseFloat(localStorage.getItem("scene_platform_roughness") || "0.6");
-    const ambientColor      = localStorage.getItem("scene_ambient_color") || "#ffffff";
-    const ambientIntensity  = parseFloat(localStorage.getItem("scene_ambient_intensity") || "0.04");
-    const light1Intensity   = parseFloat(localStorage.getItem("scene_light1_intensity") || "1.5");
-    const light2Intensity   = parseFloat(localStorage.getItem("scene_light2_intensity") || "1.5");
-    const lightDecay        = parseFloat(localStorage.getItem("scene_light_decay") || "1.5");
-    const lightDistanceFactor = parseFloat(localStorage.getItem("scene_light_distance_factor") || "2.5");
-    const idleHeightSteps   = parseInt(localStorage.getItem("scene_idle_height_steps") || "5");
-    const idleHeightMult    = parseFloat(localStorage.getItem("scene_idle_height_mult") || "1.1");
-    const idleUpdateMin     = parseFloat(localStorage.getItem("scene_idle_update_min") || "600");
-    const idleUpdateRand    = parseFloat(localStorage.getItem("scene_idle_update_rand") || "600");
-
-    function getNeonColor(t: number): THREE.Color {
-      const c = new THREE.Color();
-      if (t < 0.5) return c.lerpColors(cPink, cPurple, t * 2);
-      return c.lerpColors(cPurple, cCyan, (t - 0.5) * 2);
-    }
-
-    function getWarmColor(t: number): THREE.Color {
-      return new THREE.Color().lerpColors(cOrange, cYellow, t);
-    }
-
-    // ── Renderer ───────────────────────────────────────────────────
     const renderer = new THREE.WebGLRenderer({
       canvas,
       antialias: true,
+      alpha: false,
       powerPreference: "high-performance",
     });
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2.0));
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
     renderer.setSize(window.innerWidth, window.innerHeight);
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
-    renderer.toneMappingExposure = 1.0;
+    renderer.toneMappingExposure = 1.05;
 
-    // ── Scene ──────────────────────────────────────────────────────
     const scene = new THREE.Scene();
-    scene.background = new THREE.Color("#000000");
+    scene.background = new THREE.Color("#09090B");
+    scene.fog = new THREE.Fog("#09090B", 26, 68);
 
-    // ── Camera Orthographic Isometric ──────────────────────────────
-    const camera = new THREE.OrthographicCamera(-1, 1, 1, -1, -500, 500);
-    camera.position.set(10, 10, 10);
-    camera.lookAt(0, 0, 0);
+    // Orthographic isometric-ish architectural camera
+    const camera = new THREE.OrthographicCamera(-1, 1, 1, -1, -120, 180);
+    const baseCamPos = new THREE.Vector3(24, 20, 24);
+    camera.position.copy(baseCamPos);
+    camera.lookAt(0, 1.5, 0);
 
     function updateCamera() {
       const w = window.innerWidth;
       const h = window.innerHeight;
-      camera.left   = -w / 2;
-      camera.right  =  w / 2;
-      camera.top    =  h / 2 + cameraYOffset;
-      camera.bottom = -h / 2 + cameraYOffset;
-      camera.zoom   = Math.min(w, h) / (visibleGridSize * gridSpacing * 0.4);
+      const aspect = w / Math.max(h, 1);
+      const frustum = w < 768 ? 20 : 15.5;
+      camera.left = -frustum * aspect;
+      camera.right = frustum * aspect;
+      camera.top = frustum;
+      camera.bottom = -frustum;
       camera.updateProjectionMatrix();
     }
 
-    // ── Post-processing: UnrealBloom ───────────────────────────────
-    const composer = new EffectComposer(renderer);
-    composer.addPass(new RenderPass(scene, camera));
-    const bloomPass = new UnrealBloomPass(
-      new THREE.Vector2(window.innerWidth, window.innerHeight),
-      bloomStrength,
-      bloomRadius,
-      bloomThreshold,
-    );
-    composer.addPass(bloomPass);
+    // Restrained architectural lighting (no neon point lights)
+    const ambient = new THREE.AmbientLight("#d4d4d8", 0.35);
+    scene.add(ambient);
 
-    // ── Lights ─────────────────────────────────────────────────────
-    const hw = ((gridSize - 1) / 2) * gridSpacing;
-    scene.add(new THREE.AmbientLight(ambientColor, ambientIntensity));
-    const pinkLight = new THREE.PointLight(pinkHex, light1Intensity, hw * lightDistanceFactor, lightDecay);
-    pinkLight.position.set(-fogStart, 8.0, fogStart);
-    scene.add(pinkLight);
-    const cyanLight = new THREE.PointLight(cyanHex, light2Intensity, hw * lightDistanceFactor, lightDecay);
-    cyanLight.position.set(fogStart, 8.0, -fogStart);
-    scene.add(cyanLight);
+    const keyLight = new THREE.DirectionalLight("#f4f4f5", 1.35);
+    keyLight.position.set(18, 32, 14);
+    scene.add(keyLight);
 
-    // ── Dữ liệu lưới ──────────────────────────────────────────────
-    type CubeData = {
-      px: number; pz: number;
-      color: THREE.Color;
-      baseColor: THREE.Color;
-      idleTargetH: number;
-      nextUpdate: number;
+    const rimLight = new THREE.DirectionalLight("#a1a1aa", 0.55);
+    rimLight.position.set(-22, 14, -18);
+    scene.add(rimLight);
+
+    const vermilionAccentLight = new THREE.PointLight("#E0461D", 1.25, 36, 1.8);
+    vermilionAccentLight.position.set(5, 7, 4);
+    scene.add(vermilionAccentLight);
+
+    // Root sculpture group shifted slightly right on desktop so left typography breathes
+    const root = new THREE.Group();
+    const applyRootOffset = () => {
+      root.position.set(window.innerWidth >= 1024 ? 5.2 : 0.6, -1.2, 0);
     };
-    const cubes: CubeData[] = [];
-    for (let x = 0; x < gridSize; x++) {
-      for (let z = 0; z < gridSize; z++) {
-        const t  = (x / (gridSize - 1) + z / (gridSize - 1)) / 2;
-        const px = (x - (gridSize - 1) / 2) * gridSpacing;
-        const pz = (z - (gridSize - 1) / 2) * gridSpacing;
-        cubes.push({
-          px, pz,
-          color: getNeonColor(t).clone(),
-          baseColor: getWarmColor(t).clone(),
-          idleTargetH: minH + Math.floor(Math.random() * idleHeightSteps) * idleHeightMult,
-          nextUpdate: performance.now() + Math.random() * 1000,
+    applyRootOffset();
+    scene.add(root);
+
+    // 1. Subtle architectural datum floor grid
+    const gridHelper = new THREE.GridHelper(44, 22, 0x27272a, 0x18181c);
+    gridHelper.position.y = -0.02;
+    root.add(gridHelper);
+
+    // 2. Architectural obsidian + brushed-metal plinth matrix
+    const GRID = 7;
+    const SPACING = 2.35;
+    const BOX_W = 1.85;
+
+    const unitBox = new THREE.BoxGeometry(BOX_W, 1, BOX_W);
+    const unitEdges = new THREE.EdgesGeometry(unitBox);
+
+    const obsidianMat = new THREE.MeshStandardMaterial({
+      color: "#121215",
+      metalness: 0.55,
+      roughness: 0.42,
+    });
+    const brushedMat = new THREE.MeshStandardMaterial({
+      color: "#1b1b20",
+      metalness: 0.78,
+      roughness: 0.28,
+    });
+
+    const hairlineEdgeMat = new THREE.LineBasicMaterial({
+      color: "#3f3f46",
+      transparent: true,
+      opacity: 0.48,
+    });
+    const vermilionEdgeMat = new THREE.LineBasicMaterial({
+      color: "#E0461D",
+      transparent: true,
+      opacity: 0.92,
+    });
+
+    interface ColumnItem {
+      group: THREE.Group;
+      baseH: number;
+      currentH: number;
+      phase: number;
+      gx: number;
+      gz: number;
+      isFocal: boolean;
+    }
+
+    const columns: ColumnItem[] = [];
+    const half = (GRID - 1) / 2;
+
+    for (let x = 0; x < GRID; x++) {
+      for (let z = 0; z < GRID; z++) {
+        const dx = x - half;
+        const dz = z - half;
+        const dist = Math.sqrt(dx * dx + dz * dz);
+        if (dist > 3.65) continue;
+
+        const isFocal = (x === 3 && z === 3) || (x === 4 && z === 2) || (x === 2 && z === 4);
+        const isBrushed = (x + z) % 2 === 0;
+        const baseH = isFocal
+          ? 4.6 - dist * 0.45
+          : Math.max(0.45, 3.1 - dist * 0.62 + (((x * 7 + z * 13) % 5) * 0.24));
+
+        const colGroup = new THREE.Group();
+        colGroup.position.set(dx * SPACING, baseH * 0.5, dz * SPACING);
+        colGroup.scale.y = baseH;
+
+        const mesh = new THREE.Mesh(unitBox, isBrushed ? brushedMat : obsidianMat);
+        colGroup.add(mesh);
+
+        const edges = new THREE.LineSegments(
+          unitEdges,
+          isFocal ? vermilionEdgeMat : hairlineEdgeMat,
+        );
+        colGroup.add(edges);
+
+        root.add(colGroup);
+        columns.push({
+          group: colGroup,
+          baseH,
+          currentH: baseH,
+          phase: x * 0.55 + z * 0.72,
+          gx: dx,
+          gz: dz,
+          isFocal,
         });
       }
     }
-    const N = cubes.length;
 
-    // ── Lớp 1: Lưới nền dấu + (một geometry gộp chung) ────────────
-    const bgPos: number[] = [];
-    const bgCol: number[] = [];
-    cubes.forEach(({ px, pz, color }) => {
-      const d = Math.sqrt(px * px + pz * pz);
-      const f = Math.max(0, Math.min(1, 1 - (d - fogStart) / (fogEnd - fogStart)));
-      if (f <= 0) return;
-      bgPos.push(
-        px - bgArm, 0.01, pz,  px + bgArm, 0.01, pz,
-        px, 0.01, pz - bgArm,  px, 0.01, pz + bgArm,
-      );
-      // Bake fogFactor vào vertex color để giả lập opacity per-cube
-      for (let k = 0; k < 4; k++) bgCol.push(color.r * f, color.g * f, color.b * f);
+    // 3. Floating precision vermilion wireframe datum frame above center monolith
+    const frameGeo = new THREE.EdgesGeometry(new THREE.BoxGeometry(5.6, 5.6, 5.6));
+    const frameMat = new THREE.LineBasicMaterial({
+      color: "#E0461D",
+      transparent: true,
+      opacity: 0.55,
     });
-    const bgGeom = new THREE.BufferGeometry();
-    bgGeom.setAttribute("position", new THREE.BufferAttribute(new Float32Array(bgPos), 3));
-    bgGeom.setAttribute("color",    new THREE.BufferAttribute(new Float32Array(bgCol), 3));
-    const bgMat = new THREE.LineBasicMaterial({
-      vertexColors: true, transparent: true, opacity: bgOpa, depthWrite: false,
+    const datumFrame = new THREE.LineSegments(frameGeo, frameMat);
+    datumFrame.position.set(0, 4.6, 0);
+    datumFrame.rotation.set(0, Math.PI / 4, 0);
+    root.add(datumFrame);
+
+    // Subtle secondary brushed-metal wireframe ring
+    const outerFrameGeo = new THREE.EdgesGeometry(new THREE.BoxGeometry(8.8, 0.08, 8.8));
+    const outerFrameMat = new THREE.LineBasicMaterial({
+      color: "#52525b",
+      transparent: true,
+      opacity: 0.4,
     });
-    scene.add(new THREE.LineSegments(bgGeom, bgMat));
+    const outerDatum = new THREE.LineSegments(outerFrameGeo, outerFrameMat);
+    outerDatum.position.set(0, 2.2, 0);
+    root.add(outerDatum);
 
-    // ── Lớp 2: Geometry viền dày dùng chung (LineSegmentsGeometry) ─
-    const half = cubeSize / 2;
-    const edgePts: [number, number, number][] = [
-      [-half, -0.5, -half], [half, -0.5, -half], [half, -0.5,  half], [-half, -0.5,  half],
-      [-half,  0.5, -half], [half,  0.5, -half], [half,  0.5,  half], [-half,  0.5,  half],
-    ];
-    const edgePairs: [number, number][] = [
-      [0, 1], [1, 2], [2, 3], [3, 0],
-      [4, 5], [5, 6], [6, 7], [7, 4],
-      [0, 4], [1, 5], [2, 6], [3, 7],
-    ];
-    const edgePos: number[]  = [];
-    const edgeVcol: number[] = [];
-    edgePairs.forEach(([a, b], idx) => {
-      edgePos.push(...edgePts[a], ...edgePts[b]);
-      const br = idx < 4 ? 1.0 : 0.65;
-      edgeVcol.push(br, br, br,  br, br, br);
-    });
-    const edgesGeom = new LineSegmentsGeometry();
-    edgesGeom.setPositions(edgePos);
-    edgesGeom.setColors(edgeVcol);
-
-    const boxGeom  = new THREE.BoxGeometry(cubeSize, 1, cubeSize);
-    const baseGeom = new THREE.BoxGeometry(gridSpacing * 1.005, baseH, gridSpacing * 1.005);
-
-    const groups:       THREE.Group[]                = [];
-    const solidMats:    THREE.MeshStandardMaterial[] = [];
-    const edgeMats:     LineMaterial[]               = [];
-    const baseMeshMats: THREE.MeshBasicMaterial[]    = [];
-    const heights    = new Float32Array(N).fill(minH);
-    const opacities  = new Float32Array(N).fill(0);
-
-    cubes.forEach(({ px, pz, baseColor }) => {
-      // Bệ sàn
-      const baseMat = new THREE.MeshBasicMaterial({
-        color: baseColor, transparent: true, opacity: 0, depthWrite: false,
-      });
-      const baseMesh = new THREE.Mesh(baseGeom, baseMat);
-      baseMesh.position.set(px, baseH / 2, pz);
-      baseMesh.renderOrder = 1;
-      scene.add(baseMesh);
-      baseMeshMats.push(baseMat);
-
-      // Thân cube (solid body + viền dày phát sáng)
-      const group = new THREE.Group();
-      group.position.set(px, minH * 0.5, pz);
-      group.scale.y = minH;
-
-      const solidMat = new THREE.MeshStandardMaterial({
-        color: cubeSolidColor, metalness: cubeMetalness, roughness: cubeRoughness, transparent: true, opacity: 0,
-      });
-      group.add(new THREE.Mesh(boxGeom, solidMat));
-      solidMats.push(solidMat);
-
-      const edgeMat = new LineMaterial({
-        color: "#FFD3B6",
-        vertexColors: false,
-        linewidth: lineThickness,
-        transparent: true,
-        opacity: 0,
-        depthWrite: false,
-      });
-      edgeMat.resolution.set(window.innerWidth, window.innerHeight);
-      group.add(new LineSegments2(edgesGeom, edgeMat));
-      edgeMats.push(edgeMat);
-
-      groups.push(group);
-      scene.add(group);
-    });
-
-    // Mặt phẳng nền hấp thụ ánh sáng
-    const platformGeom = new THREE.PlaneGeometry(hw * 2 + gridSpacing, hw * 2 + gridSpacing);
-    const platformMat  = new THREE.MeshStandardMaterial({ color: platformColor, roughness: platformRoughness, metalness: platformMetalness });
-    const platform     = new THREE.Mesh(platformGeom, platformMat);
-    platform.rotation.x = -Math.PI / 2;
-    platform.position.y = -0.01;
-    scene.add(platform);
-
-    // ── Mouse tracking (trên window vì canvas pointer-events: none) ─
-    const mouse3D    = new THREE.Vector3(99999, 0, 99999);
-    let isActive     = false;
-    let lastMoveTime = Date.now();
-
-    const raycaster   = new THREE.Raycaster();
-    const groundPlane = new THREE.Plane(new THREE.Vector3(0, 1, 0), 0);
-    const rayTarget   = new THREE.Vector3();
+    // Subtle mouse parallax
+    const targetPointer = { x: 0, y: 0 };
+    const currentPointer = { x: 0, y: 0 };
 
     const onMouseMove = (e: MouseEvent) => {
-      raycaster.setFromCamera(
-        new THREE.Vector2(
-          (e.clientX / window.innerWidth)  *  2 - 1,
-          (e.clientY / window.innerHeight) * -2 + 1,
-        ),
-        camera,
-      );
-      if (raycaster.ray.intersectPlane(groundPlane, rayTarget)) {
-        mouse3D.copy(rayTarget);
-        isActive     = true;
-        lastMoveTime = Date.now();
-      }
-    };
-    const onMouseLeave = () => {
-      isActive = false;
-      mouse3D.set(99999, 0, 99999);
-    };
-    const onResize = () => {
-      const w = window.innerWidth;
-      const h = window.innerHeight;
-      renderer.setSize(w, h);
-      composer.setSize(w, h);
-      bloomPass.resolution.set(w, h);
-      edgeMats.forEach(m => m.resolution.set(w, h));
-      updateCamera();
+      targetPointer.x = (e.clientX / Math.max(window.innerWidth, 1)) * 2 - 1;
+      targetPointer.y = (e.clientY / Math.max(window.innerHeight, 1)) * 2 - 1;
     };
 
-    window.addEventListener("mousemove", onMouseMove);
-    document.addEventListener("mouseleave", onMouseLeave);
+    const onResize = () => {
+      renderer.setSize(window.innerWidth, window.innerHeight);
+      updateCamera();
+      applyRootOffset();
+      if (prefersReducedMotion) renderer.render(scene, camera);
+    };
+
+    window.addEventListener("mousemove", onMouseMove, { passive: true });
     window.addEventListener("resize", onResize);
 
-    // ── Animation loop ─────────────────────────────────────────────
-    let rafId: number;
-    const lerpFn = (a: number, b: number, t: number) => a + (b - a) * t;
+    updateCamera();
 
-    // Kích hoạt khi hover navbar: khi con trỏ ở trên navbar, giả lập chuột ở tâm lưới
-    let navHovered = false;
-    const onNavEnter = () => { navHovered = true; };
-    const onNavLeave = () => { navHovered = false; };
-    window.addEventListener("navHoverEnter", onNavEnter);
-    window.addEventListener("navHoverLeave", onNavLeave);
+    let rafId = 0;
+    const startTime = performance.now();
 
-    function animate() {
-      if (!canvas) return;
-      rafId = requestAnimationFrame(animate);
+    const renderFrame = (now: number) => {
+      const elapsed = (now - startTime) * 0.001;
 
-      // Khi navbar được hover: coi như chuột ở tâm lưới, tất cả cube đều phản ứng
-      if (navHovered) {
-        mouse3D.set(0, 0, 0);
-        isActive     = true;
-        lastMoveTime = Date.now();
+      currentPointer.x += (targetPointer.x - currentPointer.x) * 0.045;
+      currentPointer.y += (targetPointer.y - currentPointer.y) * 0.045;
+
+      // Calm camera parallax
+      camera.position.x = baseCamPos.x + currentPointer.x * 2.1;
+      camera.position.y = baseCamPos.y - currentPointer.y * 1.4;
+      camera.position.z = baseCamPos.z - currentPointer.x * 1.2;
+      camera.lookAt(0, 1.5, 0);
+
+      // Slow architectural breathing on monoliths
+      for (let i = 0; i < columns.length; i++) {
+        const col = columns[i];
+        const wave = Math.sin(elapsed * 0.55 + col.phase) * (col.isFocal ? 0.24 : 0.14);
+        const cursorInfluence =
+          Math.max(
+            0,
+            1 -
+              Math.hypot(col.gx - currentPointer.x * 2.5, col.gz - currentPointer.y * 2.5) * 0.35,
+          ) * 0.55;
+        const targetH = Math.max(0.35, col.baseH + wave + cursorInfluence);
+        col.currentH += (targetH - col.currentH) * 0.06;
+        col.group.scale.y = col.currentH;
+        col.group.position.y = col.currentH * 0.5;
       }
 
-      const now    = performance.now();
-      const isIdle = !isActive || (Date.now() - lastMoveTime > idleMs);
-      const mx     = mouse3D.x;
-      const mz     = mouse3D.z;
+      datumFrame.rotation.y = Math.PI / 4 + elapsed * 0.08;
+      datumFrame.position.y = 4.6 + Math.sin(elapsed * 0.7) * 0.18;
+      outerDatum.rotation.y = -elapsed * 0.04;
 
-      for (let i = 0; i < N; i++) {
-        const cube = cubes[i];
-        const { px, pz } = cube;
+      renderer.render(scene, camera);
+    };
 
-        const distToCenter = Math.sqrt(px * px + pz * pz);
-        let fogFactor = 1.0 - (distToCenter - fogStart) / (fogEnd - fogStart);
-        fogFactor = Math.max(0.0, Math.min(1.0, fogFactor));
-
-        const distToMouse = Math.sqrt((px - mx) ** 2 + (pz - mz) ** 2);
-        const active = !isIdle && distToMouse <= hoverR;
-
-        let tH = minH;
-        let tO = 0.0;
-
-        if (active) {
-          tH = maxH;
-          tO = Math.min(1.0, fogFactor + 0.6);
-          cube.nextUpdate = 0;
-        } else if (isIdle) {
-          if (now > cube.nextUpdate) {
-            cube.idleTargetH = minH + Math.floor(Math.random() * idleHeightSteps) * idleHeightMult;
-            cube.nextUpdate  = now + idleUpdateMin + Math.random() * idleUpdateRand;
-          }
-          tH = minH + (cube.idleTargetH - minH) * fogFactor;
-          const maxIdleDiff = (idleHeightSteps - 1) * idleHeightMult;
-          const progress = maxIdleDiff > 0 ? (cube.idleTargetH - minH) / maxIdleDiff : 0;
-          tO = (0.10 + progress * 0.35) * fogFactor;
-        }
-
-        const lr     = tO > opacities[i] ? lerpIn : lerpOut;
-        heights[i]   = lerpFn(heights[i],   tH, lr);
-        opacities[i] = lerpFn(opacities[i], tO, lr);
-
-        const h = heights[i];
-        const o = opacities[i];
-
-        groups[i].scale.y       = h;
-        groups[i].position.y    = h * 0.5;
-        solidMats[i].opacity    = o;
-        edgeMats[i].opacity     = o;
-        baseMeshMats[i].opacity = o;
-      }
-
-      composer.render();
+    if (prefersReducedMotion) {
+      renderer.render(scene, camera);
+    } else {
+      const loop = (now: number) => {
+        rafId = requestAnimationFrame(loop);
+        renderFrame(now);
+      };
+      rafId = requestAnimationFrame(loop);
     }
 
-    updateCamera();
-    animate();
-
-    // ── Cleanup: hủy RAF, remove listeners, dispose GPU resources ──
     return () => {
       cancelAnimationFrame(rafId);
       window.removeEventListener("mousemove", onMouseMove);
-      document.removeEventListener("mouseleave", onMouseLeave);
       window.removeEventListener("resize", onResize);
-      window.removeEventListener("navHoverEnter", onNavEnter);
-      window.removeEventListener("navHoverLeave", onNavLeave);
-
-      // Các geometry
-      bgGeom.dispose();
-      edgesGeom.dispose();
-      boxGeom.dispose();
-      baseGeom.dispose();
-      platformGeom.dispose();
-
-      // Các material
-      bgMat.dispose();
-      platformMat.dispose();
-      solidMats.forEach(m => m.dispose());
-      edgeMats.forEach(m => m.dispose());
-      baseMeshMats.forEach(m => m.dispose());
-
-      // Pipeline dựng hình
-      composer.dispose();
+      unitBox.dispose();
+      unitEdges.dispose();
+      frameGeo.dispose();
+      outerFrameGeo.dispose();
+      obsidianMat.dispose();
+      brushedMat.dispose();
+      hairlineEdgeMat.dispose();
+      vermilionEdgeMat.dispose();
+      frameMat.dispose();
+      outerFrameMat.dispose();
+      gridHelper.geometry.dispose();
+      if (Array.isArray(gridHelper.material)) {
+        gridHelper.material.forEach((m: { dispose: () => void }) => m.dispose());
+      } else {
+        gridHelper.material.dispose();
+      }
       renderer.dispose();
     };
   }, []);
 
   return (
     <>
-      {/* Canvas Three.js — fixed toàn màn hình, làm nền phía sau */}
       <canvas
         ref={canvasRef}
-        style={{
-          position: "fixed",
-          top: 0,
-          left: 0,
-          width: "100vw",
-          height: "100vh",
-          zIndex: -1,
-          pointerEvents: "none",
-          display: "block",
-        }}
+        aria-hidden="true"
+        className="pointer-events-none fixed inset-0 z-0 block h-screen w-screen"
       />
-      {/* Vignette sương mù mép màn hình */}
+      {/* Subtle obsidian edge vignette for crisp text legibility on the left */}
       <div
+        aria-hidden="true"
+        className="pointer-events-none fixed inset-0 z-0"
         style={{
-          position: "fixed",
-          inset: 0,
-          pointerEvents: "none",
-          zIndex: 0,
           background:
-            "radial-gradient(ellipse 62% 68% at 50% 46%, transparent 30%, rgba(0,0,0,0.50) 52%, rgba(0,0,0,0.78) 68%, rgba(0,0,0,0.92) 82%, rgba(0,0,0,0.97) 96%)",
+            "linear-gradient(90deg, rgba(9,9,11,0.92) 0%, rgba(9,9,11,0.68) 42%, rgba(9,9,11,0.18) 76%, rgba(9,9,11,0.58) 100%), linear-gradient(180deg, rgba(9,9,11,0.55) 0%, transparent 25%, transparent 70%, rgba(9,9,11,0.95) 100%)",
         }}
       />
     </>

@@ -235,27 +235,10 @@ export const Route = createFileRoute("/links")({
       },
       SEO.ogUrl,
     ],
-    links: [
-      SEO.canonical,
-      { rel: "preconnect", href: "https://fonts.googleapis.com" },
-      { rel: "preconnect", href: "https://fonts.gstatic.com", crossOrigin: "anonymous" },
-      {
-        rel: "stylesheet",
-        href: "https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800;900&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Fira+Code:wght@400;500&display=swap",
-      },
-    ],
+    links: [SEO.canonical],
   }),
   component: LinksPage,
 });
-
-const cursorHover = (enter: boolean) => {
-  window.dispatchEvent(new CustomEvent(enter ? "cursorHoverEnter" : "cursorHoverLeave"));
-};
-
-const hoverProps = {
-  onMouseEnter: () => cursorHover(true),
-  onMouseLeave: () => cursorHover(false),
-};
 
 function LinksPage() {
   const { lang, setLang, t } = useLang();
@@ -266,10 +249,9 @@ function LinksPage() {
         .links-page {
           min-height: 100vh;
           min-height: 100dvh;
-          background-color: #0b0c10;
-          background-image: radial-gradient(120% 55% at 50% 0%, rgba(56, 189, 248, 0.09), transparent 62%);
-          color: #ffffff;
-          font-family: 'Be Vietnam Pro', 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+          background-color: #09090b;
+          color: #f4f4f5;
+          font-family: var(--font-sans);
           display: flex;
           justify-content: center;
           padding: 20px 16px 48px;
@@ -290,51 +272,55 @@ function LinksPage() {
         }
 
         .links-lang {
-          background: rgba(255, 255, 255, 0.035);
+          background: #121215;
           border: 1px solid rgba(255, 255, 255, 0.1);
-          border-radius: 999px;
-          color: rgba(255, 255, 255, 0.78);
-          font-family: 'Fira Code', monospace;
+          border-radius: 6px;
+          color: #f4f4f5;
+          font-family: var(--font-mono);
           font-size: 0.74rem;
           font-weight: 500;
           letter-spacing: 0.6px;
           padding: 6px 13px;
-          transition: border-color 0.22s ease, color 0.22s ease;
+          cursor: pointer;
+          transition: border-color 180ms cubic-bezier(0.22, 1, 0.36, 1), color 180ms cubic-bezier(0.22, 1, 0.36, 1), transform 140ms cubic-bezier(0.22, 1, 0.36, 1);
         }
 
         .links-lang:hover {
-          border-color: rgba(56, 189, 248, 0.55);
-          color: #38bdf8;
+          border-color: #e0461d;
+          color: #ff8c6b;
+        }
+
+        .links-lang:active {
+          transform: scale(0.98);
         }
 
         .links-header {
           text-align: center;
-          margin: 18px 0 30px;
+          margin: 18px 0 28px;
         }
 
         .links-avatar {
           display: block;
-          width: 76px;
-          height: 76px;
-          margin: 0 auto 16px;
-          border-radius: 20px;
-          box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.08), 0 14px 34px rgba(0, 0, 0, 0.45);
+          width: 68px;
+          height: 68px;
+          margin: 0 auto 14px;
+          border-radius: 12px;
+          border: 1px solid rgba(255, 255, 255, 0.1);
         }
 
         .links-name {
-          font-family: 'Plus Jakarta Sans', sans-serif;
-          font-size: 1.7rem;
+          font-family: var(--font-display);
+          font-size: 1.75rem;
           font-weight: 800;
-          letter-spacing: -0.4px;
+          letter-spacing: -0.03em;
           margin: 0;
         }
 
         .links-tagline {
-          font-family: 'Plus Jakarta Sans', sans-serif;
-          font-size: 0.95rem;
+          font-size: 0.92rem;
           font-weight: 500;
           line-height: 1.55;
-          color: rgba(255, 255, 255, 0.68);
+          color: #a1a1aa;
           margin: 10px auto 0;
           max-width: 400px;
         }
@@ -345,7 +331,9 @@ function LinksPage() {
           padding: 0;
           display: flex;
           flex-direction: column;
-          gap: 12px;
+          gap: 1px;
+          background: rgba(255, 255, 255, 0.08);
+          border: 1px solid rgba(255, 255, 255, 0.08);
         }
 
         .links-btn {
@@ -354,58 +342,51 @@ function LinksPage() {
           gap: 14px;
           min-height: 64px;
           padding: 13px 16px;
-          background: rgba(255, 255, 255, 0.03);
-          border: 1px solid rgba(255, 255, 255, 0.08);
-          border-radius: 14px;
-          color: #ffffff;
+          background: #121215;
+          box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06);
+          color: #f4f4f5;
           text-decoration: none;
-          transition: background-color 0.22s ease, border-color 0.22s ease, transform 0.22s cubic-bezier(0.25, 1, 0.5, 1), box-shadow 0.22s ease;
+          transition: background-color 180ms cubic-bezier(0.22, 1, 0.36, 1), transform 140ms cubic-bezier(0.22, 1, 0.36, 1);
         }
 
         .links-btn:hover {
-          background: rgba(255, 255, 255, 0.055);
-          border-color: rgba(56, 189, 248, 0.45);
-          transform: translateY(-2px);
+          background: #18181c;
         }
 
         .links-btn:active {
-          transform: translateY(0) scale(0.985);
+          transform: scale(0.985);
         }
 
         .links-btn:focus-visible,
         .links-lang:focus-visible {
-          outline: 2px solid #38bdf8;
-          outline-offset: 3px;
+          outline: 2px solid #e0461d;
+          outline-offset: 2px;
         }
 
         .links-btn.is-primary {
-          background: #ffffff;
-          border-color: #ffffff;
-          color: #090d16;
+          background: #e0461d;
+          color: #ffffff;
         }
 
         .links-btn.is-primary:hover {
-          background: #38bdf8;
-          border-color: #38bdf8;
-          color: #05080f;
-          box-shadow: 0 10px 25px rgba(56, 189, 248, 0.25);
+          background: #f05228;
         }
 
         .links-icon {
-          width: 22px;
-          height: 22px;
+          width: 20px;
+          height: 20px;
           flex-shrink: 0;
-          color: rgba(255, 255, 255, 0.75);
-          transition: color 0.22s ease;
+          color: #a1a1aa;
+          transition: color 180ms cubic-bezier(0.22, 1, 0.36, 1);
         }
 
         .links-btn:hover .links-icon {
-          color: #38bdf8;
+          color: #e0461d;
         }
 
         .links-btn.is-primary .links-icon,
         .links-btn.is-primary:hover .links-icon {
-          color: currentColor;
+          color: #ffffff;
         }
 
         .links-text {
@@ -416,22 +397,21 @@ function LinksPage() {
         }
 
         .links-label {
-          font-family: 'Plus Jakarta Sans', sans-serif;
-          font-size: 0.96rem;
+          font-size: 0.94rem;
           font-weight: 700;
           line-height: 1.35;
         }
 
         .links-handle {
-          font-family: 'Fira Code', monospace;
+          font-family: var(--font-mono);
           font-size: 0.72rem;
-          color: rgba(255, 255, 255, 0.48);
+          color: #71717a;
           margin-top: 3px;
           overflow-wrap: anywhere;
         }
 
         .links-btn.is-primary .links-handle {
-          color: rgba(9, 13, 22, 0.6);
+          color: rgba(255, 255, 255, 0.82);
         }
 
         .links-arrow {
@@ -439,7 +419,7 @@ function LinksPage() {
           height: 16px;
           flex-shrink: 0;
           opacity: 0.55;
-          transition: transform 0.22s ease, opacity 0.22s ease;
+          transition: transform 180ms cubic-bezier(0.22, 1, 0.36, 1), opacity 180ms cubic-bezier(0.22, 1, 0.36, 1);
         }
 
         .links-btn:hover .links-arrow {
@@ -460,21 +440,6 @@ function LinksPage() {
             transform: none;
           }
         }
-
-        /* Tắt JavaScript: CustomCursor không chạy nên trả lại con trỏ gốc của hệ điều hành
-           (styles.css đang ẩn nó toàn trang), và ẩn nút đổi ngôn ngữ vì nút cần JS. */
-        @media (scripting: none) {
-          .links-page,
-          .links-page * {
-            cursor: auto !important;
-          }
-          .links-page a {
-            cursor: pointer !important;
-          }
-          .links-lang {
-            visibility: hidden;
-          }
-        }
       `}</style>
 
       <div className="links-shell">
@@ -484,14 +449,13 @@ function LinksPage() {
             className="links-lang"
             onClick={() => setLang(lang === "vi" ? "en" : "vi")}
             aria-label={t("Switch to English", "Chuyển sang tiếng Việt")}
-            {...hoverProps}
           >
             {lang === "vi" ? "EN" : "VI"}
           </button>
         </div>
 
         <header className="links-header">
-          <img className="links-avatar" src="/favicon.svg" width={76} height={76} alt="" />
+          <img className="links-avatar" src="/favicon.svg" width={68} height={68} alt="" />
           <h1 className="links-name">Trung Thanh Tran</h1>
           <p className="links-tagline">
             {t(
@@ -509,7 +473,6 @@ function LinksPage() {
                   className={`links-btn${idx === 0 ? " is-primary" : ""}`}
                   href={item.href}
                   {...(item.external ? { target: "_blank", rel: "noopener" } : {})}
-                  {...hoverProps}
                 >
                   {item.icon}
                   <span className="links-text">

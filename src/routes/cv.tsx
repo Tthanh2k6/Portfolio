@@ -301,9 +301,9 @@ function CvPage() {
       <style>{`
         .cv-page {
           min-height: 100vh;
-          background: #0b0d13;
-          padding: 120px 20px 60px;
-          font-family: 'Be Vietnam Pro', system-ui, sans-serif;
+          background: #09090b;
+          padding: 108px 20px 60px;
+          font-family: var(--font-sans);
         }
 
         .cv-toolbar {
@@ -316,19 +316,20 @@ function CvPage() {
 
         .cv-toolbar button {
           background: transparent;
-          border: 1px solid rgba(255,255,255,0.25);
-          color: rgba(255,255,255,0.8);
+          border: 1px solid rgba(255,255,255,0.16);
+          color: #f4f4f5;
           padding: 9px 18px;
-          border-radius: 999px;
+          border-radius: 6px;
           font-size: 0.85rem;
           font-weight: 600;
           cursor: pointer;
-          transition: all 0.25s ease;
+          transition: transform 140ms cubic-bezier(0.22, 1, 0.36, 1), background-color 180ms cubic-bezier(0.22, 1, 0.36, 1), border-color 180ms cubic-bezier(0.22, 1, 0.36, 1);
         }
 
-        .cv-toolbar button:hover { background: rgba(255,255,255,0.1); color: #fff; }
-        .cv-toolbar .cv-primary { background: #fff; color: #000; border-color: #fff; }
-        .cv-toolbar .cv-primary:hover { background: #c9d4ff; border-color: #c9d4ff; }
+        .cv-toolbar button:active { transform: scale(0.98); }
+        .cv-toolbar button:hover { background: #18181c; color: #fff; }
+        .cv-toolbar .cv-primary { background: #e0461d; color: #ffffff; border-color: #e0461d; }
+        .cv-toolbar .cv-primary:hover { background: #f05228; border-color: #f05228; }
 
         /* Tờ CV: nền trắng ngay trên màn hình để thấy đúng bản sẽ in ra */
         .cv-sheet {
@@ -337,10 +338,11 @@ function CvPage() {
           background: #ffffff;
           color: #14161c;
           padding: 40px 48px;
-          border-radius: 6px;
-          box-shadow: 0 20px 60px rgba(0,0,0,0.45);
+          border-radius: 4px;
+          border: 1px solid rgba(255,255,255,0.12);
           line-height: 1.46;
           font-size: 0.9rem;
+          font-variant-numeric: tabular-nums;
         }
 
         .cv-head { border-bottom: 2px solid #14161c; padding-bottom: 12px; margin-bottom: 16px; }

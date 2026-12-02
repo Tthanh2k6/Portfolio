@@ -7,9 +7,7 @@ import {
   HeadContent,
   Scripts,
 } from "@tanstack/react-router";
-import { useEffect, useState, useRef, type ReactNode } from "react";
-import { createPortal } from "react-dom";
-import { AnimatePresence, motion } from "framer-motion";
+import { useEffect, type ReactNode } from "react";
 
 import appCss from "../styles.css?url";
 import { reportLovableError } from "../lib/lovable-error-reporting";
@@ -18,19 +16,24 @@ import { SITE_URL } from "../lib/site";
 
 function NotFoundComponent() {
   return (
-    <div className="flex min-h-screen items-center justify-center bg-background px-4">
-      <div className="max-w-md text-center">
-        <h1 className="text-7xl font-bold text-foreground">404</h1>
-        <h2 className="mt-4 text-xl font-semibold text-foreground">Page not found</h2>
-        <p className="mt-2 text-sm text-muted-foreground">
+    <div className="flex min-h-screen items-center justify-center bg-[#09090B] px-4 text-[#F4F4F5]">
+      <div className="w-full max-w-md border border-white/[0.08] bg-[#121215] p-8 text-center shadow-[inset_0_1px_0_rgba(255,255,255,0.06)]">
+        <p className="font-mono text-xs uppercase tracking-[0.18em] text-[#E0461D] tabular-nums">
+          ERR · 404
+        </p>
+        <h1 className="mt-3 text-5xl font-extrabold tracking-[-0.03em] text-[#F4F4F5] tabular-nums">
+          404
+        </h1>
+        <h2 className="mt-3 text-lg font-semibold text-[#F4F4F5]">Page not found</h2>
+        <p className="mt-2 text-sm text-[#A1A1AA]">
           The page you're looking for doesn't exist or has been moved.
         </p>
         <div className="mt-6">
           <Link
             to="/"
-            className="inline-flex items-center justify-center rounded-md bg-primary px-4 py-2 text-sm font-medium text-primary-foreground transition-colors hover:bg-primary/90"
+            className="wb-press inline-flex items-center justify-center rounded-md bg-[#E0461D] px-4 py-2 text-sm font-semibold text-white hover:bg-[#F05228]"
           >
-            Go home
+            Return home
           </Link>
         </div>
       </div>
@@ -47,27 +50,31 @@ function ErrorComponent({ error, reset }: { error: unknown; reset: () => void })
   }, [error]);
 
   return (
-    <div className="flex min-h-screen items-center justify-center bg-background px-4">
-      <div className="max-w-md text-center">
-        <h1 className="text-xl font-semibold tracking-tight text-foreground">
+    <div className="flex min-h-screen items-center justify-center bg-[#09090B] px-4 text-[#F4F4F5]">
+      <div className="w-full max-w-md border border-white/[0.08] bg-[#121215] p-8 text-center shadow-[inset_0_1px_0_rgba(255,255,255,0.06)]">
+        <p className="font-mono text-xs uppercase tracking-[0.18em] text-[#E0461D]">
+          RUNTIME FAULT
+        </p>
+        <h1 className="mt-3 text-xl font-bold tracking-[-0.02em] text-[#F4F4F5]">
           This page didn't load
         </h1>
-        <p className="mt-2 text-sm text-muted-foreground">
-          Something went wrong on our end. You can try refreshing or head back home.
+        <p className="mt-2 text-sm text-[#A1A1AA]">
+          Something went wrong while rendering this route. Retry or return to the index.
         </p>
         <div className="mt-6 flex flex-wrap justify-center gap-2">
           <button
+            type="button"
             onClick={() => {
               router.invalidate();
               reset();
             }}
-            className="inline-flex items-center justify-center rounded-md bg-primary px-4 py-2 text-sm font-medium text-primary-foreground transition-colors hover:bg-primary/90"
+            className="wb-press inline-flex items-center justify-center rounded-md bg-[#E0461D] px-4 py-2 text-sm font-semibold text-white hover:bg-[#F05228]"
           >
             Try again
           </button>
           <a
             href="/"
-            className="inline-flex items-center justify-center rounded-md border border-input bg-background px-4 py-2 text-sm font-medium text-foreground transition-colors hover:bg-accent"
+            className="wb-press inline-flex items-center justify-center rounded-md border border-white/[0.12] bg-[#18181C] px-4 py-2 text-sm font-medium text-[#F4F4F5] hover:border-white/25"
           >
             Go home
           </a>
@@ -77,7 +84,7 @@ function ErrorComponent({ error, reset }: { error: unknown; reset: () => void })
   );
 }
 
-const OG_IMAGE_URL = `${SITE_URL}/og-preview-1200x630.png`;
+const OG_IMAGE_URL = `${SITE_URL}/og-preview.png`;
 
 const SCHEMA_ORG_GRAPH = JSON.stringify({
   "@context": "https://schema.org",
@@ -183,6 +190,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
     meta: [
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1" },
+      { name: "theme-color", content: "#09090B" },
       {
         title:
           "Trung Thanh Tran (Trần Trung Thành) — Full-stack Developer — Supabase/Postgres security, React Native apps, Python automation",
@@ -237,12 +245,16 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { name: "twitter:image", content: OG_IMAGE_URL },
     ],
     links: [
+      { rel: "preconnect", href: "https://fonts.googleapis.com" },
+      { rel: "preconnect", href: "https://fonts.gstatic.com", crossOrigin: "anonymous" },
+      {
+        rel: "stylesheet",
+        href: "https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@600;700;800&family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Syne:wght@700;800&display=swap",
+      },
       {
         rel: "stylesheet",
         href: appCss,
       },
-      // Canonical KHÔNG khai ở đây — mỗi route công khai tự khai qua pageSeo() (src/lib/site.ts),
-      // vì links của root và route con bị cộng dồn, sẽ ra 2 thẻ canonical.
       { rel: "icon", href: "/favicon.ico", sizes: "32x32" },
       { rel: "icon", type: "image/svg+xml", href: "/favicon.svg" },
       { rel: "apple-touch-icon", href: "/apple-touch-icon.png" },
@@ -278,14 +290,7 @@ function RootShell({ children }: { children: ReactNode }) {
   );
 }
 
-// Nội dung do /admin chỉnh nằm trong localStorage và LUÔN được ưu tiên hơn giá trị mặc
-// định trong code. Hệ quả: sửa danh sách dự án / kỹ năng / giới thiệu trong code xong
-// deploy thì trình duyệt nào từng vào /admin vẫn hiện bản cũ, tưởng là deploy hỏng.
-//
-// Cách xử lý: tăng CONTENT_VERSION mỗi khi đổi các mặc định trong code. Trình duyệt thấy
-// phiên bản lệch sẽ xoá đúng các khoá nội dung cũ để rơi về mặc định mới.
-// Các khoá KHÔNG liên quan tới nội dung mặc định (vd sổ lưu bút khách viết) được giữ nguyên.
-const CONTENT_VERSION = "2026-11-14-1";
+const CONTENT_VERSION = "2026-12-03-1";
 const VERSIONED_CONTENT_KEYS = [
   "project_list",
   "skills_keycaps",
@@ -319,7 +324,7 @@ function useResetStaleContent() {
       VERSIONED_CONTENT_KEYS.forEach((k) => localStorage.removeItem(k));
       localStorage.setItem("content_version", CONTENT_VERSION);
     } catch {
-      // Trình duyệt chặn localStorage (chế độ riêng tư) — bỏ qua, trang vẫn dùng mặc định.
+      // ignore private browsing storage restriction
     }
   }, []);
 }
@@ -331,141 +336,8 @@ function RootComponent() {
   return (
     <QueryClientProvider client={queryClient}>
       <LangProvider>
-        {/* Bắt buộc: các route con render ở đây. Xóa <Outlet /> sẽ làm hỏng toàn bộ route con. */}
         <Outlet />
-        <CustomCursor />
       </LangProvider>
     </QueryClientProvider>
-  );
-}
-
-
-// ─── Con trỏ tùy chỉnh ──────────────────────────────────────────────────
-function CustomCursor() {
-  const [mounted, setMounted] = useState(false);
-  const cursorRef = useRef<HTMLDivElement>(null);
-  const mouseRef = useRef({ x: 0, y: 0 });
-  const posRef = useRef({ x: 0, y: 0 });
-  const velRef = useRef({ x: 0, y: 0 });
-  const hoverScaleRef = useRef(1.0);
-  const targetHoverScaleRef = useRef(1.0);
-
-  useEffect(() => {
-    setMounted(true);
-  }, []);
-
-  useEffect(() => {
-    if (!mounted) return;
-
-    mouseRef.current = { x: window.innerWidth / 2, y: window.innerHeight / 2 };
-    posRef.current   = { x: window.innerWidth / 2, y: window.innerHeight / 2 };
-    velRef.current   = { x: 0, y: 0 };
-    hoverScaleRef.current = 1.0;
-    targetHoverScaleRef.current = 1.0;
-
-    const onMove = (e: MouseEvent) => {
-      mouseRef.current.x = e.clientX;
-      mouseRef.current.y = e.clientY;
-    };
-
-    let rafId: number;
-    const tick = () => {
-      const targetX = mouseRef.current.x;
-      const targetY = mouseRef.current.y;
-
-      let px = posRef.current.x;
-      let py = posRef.current.y;
-      let vx = velRef.current.x;
-      let vy = velRef.current.y;
-
-      // Hằng số vật lý lò xo - giảm chấn
-      const spring = 0.085;  // Hệ số lò xo (độ cứng)
-      const damping = 0.62;  // Hệ số giảm chấn (ma sát/lực cản)
-
-      // Tính gia tốc
-      const ax = (targetX - px) * spring - vx * damping;
-      const ay = (targetY - py) * spring - vy * damping;
-
-      // Cập nhật vận tốc & vị trí
-      vx += ax;
-      vy += ay;
-      px += vx;
-      py += vy;
-
-      posRef.current = { x: px, y: py };
-      velRef.current = { x: vx, y: vy };
-
-      // Tính tốc độ và góc di chuyển để co giãn động
-      const speed = Math.sqrt(vx * vx + vy * vy);
-      const angle = Math.atan2(vy, vx);
-
-      // Hệ số co giãn dạng giọt nước: kéo dài theo trục vận tốc, co lại theo phương vuông góc
-      const maxStretch = 1.95;
-      const stretch = Math.min(1 + speed * 0.038, maxStretch);
-      const shrink = Math.max(1 - speed * 0.018, 0.45);
-
-      // Hoạt ảnh phóng to khi hover một cách mượt mà
-      const targetHoverScale = targetHoverScaleRef.current;
-      let currentHoverScale = hoverScaleRef.current;
-      currentHoverScale += (targetHoverScale - currentHoverScale) * 0.15;
-      hoverScaleRef.current = currentHoverScale;
-
-      const finalScaleX = stretch * currentHoverScale;
-      const finalScaleY = shrink * currentHoverScale;
-
-      if (cursorRef.current) {
-        // Không offset cứng ở đây! Việc canh giữa được xử lý bằng CSS margin-top/margin-left
-        cursorRef.current.style.transform =
-          `translate3d(${px}px, ${py}px, 0) rotate(${angle}rad) scale(${finalScaleX}, ${finalScaleY})`;
-      }
-      rafId = requestAnimationFrame(tick);
-    };
-
-    const onLeave = () => { if (cursorRef.current) cursorRef.current.style.opacity = "0"; };
-    const onEnter = () => { if (cursorRef.current) cursorRef.current.style.opacity = "1"; };
-
-    const handleHoverEnter = () => {
-      targetHoverScaleRef.current = 1.35;
-    };
-    const handleHoverLeave = () => {
-      targetHoverScaleRef.current = 1.0;
-    };
-
-    window.addEventListener("mousemove", onMove, { passive: true });
-    document.addEventListener("mouseleave", onLeave);
-    document.addEventListener("mouseenter", onEnter);
-    window.addEventListener("cursorHoverEnter", handleHoverEnter);
-    window.addEventListener("cursorHoverLeave", handleHoverLeave);
-    rafId = requestAnimationFrame(tick);
-
-    return () => {
-      window.removeEventListener("mousemove", onMove);
-      document.removeEventListener("mouseleave", onLeave);
-      document.removeEventListener("mouseenter", onEnter);
-      window.removeEventListener("cursorHoverEnter", handleHoverEnter);
-      window.removeEventListener("cursorHoverLeave", handleHoverLeave);
-      cancelAnimationFrame(rafId);
-    };
-  }, [mounted]);
-
-  if (!mounted) return null;
-
-  return createPortal(
-    <div ref={cursorRef} className="skills-cursor">
-      {/* Chấm trung tâm - hiển thị màu thật để ngắm mục tiêu */}
-      <div
-        style={{
-          position: "absolute",
-          top: "50%",
-          left: "50%",
-          width: "4px",
-          height: "4px",
-          backgroundColor: "#000000",
-          borderRadius: "50%",
-          transform: "translate(-50%, -50%)",
-        }}
-      />
-    </div>,
-    document.body
   );
 }

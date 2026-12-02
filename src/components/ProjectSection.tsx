@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { NavBar } from "./NavBar";
+import { ProjectThumbSvg } from "./ProjectThumbSvg";
 import { useLang } from "@/lib/i18n";
 
 // Tài khoản GitHub dùng để lấy danh sách dự án
@@ -830,7 +831,7 @@ const recentProjects = [
     detail: "Bot Node.js dùng discord.js và node:sqlite. Cấp vai trò Discord trả phí cho thành viên có gói đăng ký còn hiệu lực qua Stripe, Whop hoặc Zapier/Make; thu hồi vai trò khi kỳ trả phí kết thúc.\n\nĐăng thông báo đơn hàng Shopify không kèm thông tin liên hệ của khách hàng. Có 57 bài kiểm thử offline.",
     detailEn: "A Node.js bot using discord.js and node:sqlite. Gives a paid Discord role to members with an active Stripe, Whop or Zapier/Make subscription and removes it when the paid period ends.\n\nPosts Shopify order alerts without customer contact details. Includes 57 offline tests.",
     tech: ["Node.js", "discord.js", "node:sqlite"],
-    image: "https://placehold.co/600x338/111219/ffffff?text=Discord+Membership+Bot",
+    image: "",
     role: "Lập trình viên",
     roleEn: "Developer",
     client: "Dự án mã nguồn mở",
@@ -851,7 +852,7 @@ const recentProjects = [
     detail: "Agent trên Agentplace trả lời bằng tiếng Việt, đề xuất dịch vụ kèm giá và ba khung giờ còn trống. Hiển thị tóm tắt trước khi xác nhận và chỉ báo giá đã được niêm yết.\n\nĐây là cơ sở kinh doanh mẫu; các lịch đặt không có thật.",
     detailEn: "An Agentplace agent that recommends a service with its price, and offers three open times. Shows a summary before confirming, only quotes listed prices, and answers in Vietnamese when the customer writes in Vietnamese.\n\nThis is a demo business; bookings are not real.",
     tech: ["Agentplace"],
-    image: "https://placehold.co/600x338/111219/ffffff?text=Nail+Salon+Booking+Demo",
+    image: "",
     role: "Người xây dựng agent",
     roleEn: "Agent builder",
     client: "Tiệm nail mẫu — lịch hẹn không có thật",
@@ -875,7 +876,7 @@ const recentProjects = [
     detail: "Công cụ Python dùng PaddleOCR chạy offline để đọc ảnh hoá đơn xăng dầu tiếng Việt và xuất sang Excel. Đánh dấu các dòng mà số lít nhân đơn giá không khớp với tổng tiền.\n\nĐã kiểm thử trên 6 hoá đơn tổng hợp, không phải bộ hoá đơn thực tế.",
     detailEn: "An offline Python tool using PaddleOCR to read Vietnamese fuel receipt photos into Excel. Flags rows where liters × unit price does not match the total.\n\nTested on 6 synthetic receipts, not a real-world receipt dataset.",
     tech: ["Python", "PaddleOCR"],
-    image: "https://placehold.co/600x338/111219/ffffff?text=Offline+Fuel+Receipt+OCR",
+    image: "",
     role: "Lập trình viên",
     roleEn: "Developer",
     client: "Dự án thử nghiệm — hoá đơn tổng hợp",
@@ -917,8 +918,12 @@ function ProjectDetailModal({
   onClose: () => void;
 }) {
   const { lang, t, pick } = useLang();
+  const [imgFailed, setImgFailed] = useState(!proj.image);
 
-  // Esc để đóng + khoá cuộn nền, tránh cuộn xuyên qua modal xuống carousel bên dưới
+  useEffect(() => {
+    setImgFailed(!proj.image);
+  }, [proj.image]);
+
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       if (e.key === "Escape") onClose();
@@ -932,7 +937,6 @@ function ProjectDetailModal({
     };
   }, [onClose]);
 
-  // detail có thể xuống dòng bằng \n\n -> tách thành từng đoạn cho dễ đọc
   const paragraphs = String(pick(proj, "detail") || pick(proj, "desc") || "")
     .split("\n")
     .map((s) => s.trim())
@@ -940,63 +944,94 @@ function ProjectDetailModal({
 
   return (
     <div
-      className="pd-overlay"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 p-4 backdrop-blur-sm sm:p-6"
       role="dialog"
       aria-modal="true"
       aria-label={proj.title}
       onClick={onClose}
     >
-      {/* Chặn nổi bọt để bấm bên trong panel không đóng modal */}
-      <div className="pd-panel" onClick={(e) => e.stopPropagation()}>
+      <div
+        className="relative max-h-[90vh] w-full max-w-3xl overflow-y-auto border border-white/[0.12] bg-[#121215] text-[#F4F4F5] shadow-[inset_0_1px_0_rgba(255,255,255,0.06)]"
+        onClick={(e) => e.stopPropagation()}
+      >
         <button
-          className="pd-close"
+          type="button"
+          className="wb-press absolute right-4 top-4 z-10 flex h-9 w-9 cursor-pointer items-center justify-center rounded border border-white/[0.14] bg-[#09090B]/90 font-mono text-sm text-[#F4F4F5] hover:border-[#E0461D] hover:text-[#E0461D]"
           onClick={onClose}
           aria-label={t("Đóng", "Close")}
         >
           ✕
         </button>
 
-        <div className="pd-banner">
-          <img
-            src={proj.image}
-            alt={pick(proj, "title")}
-            onError={(e) => {
-              const t = e.currentTarget;
-              t.src = `https://placehold.co/1440x880/111219/ffffff?text=${encodeURIComponent(
-                proj.shortName || proj.title
-              )}`;
-            }}
-          />
+        <div className="aspect-[16/9] w-full overflow-hidden border-b border-white/[0.08] bg-[#0E0E11]">
+          {!imgFailed && proj.image ? (
+            <img
+              src={proj.image}
+              alt={pick(proj, "title")}
+              className="h-full w-full object-cover object-top"
+              onError={() => setImgFailed(true)}
+            />
+          ) : (
+            <ProjectThumbSvg
+              id={proj.id}
+              shortName={String(pick(proj, "shortName") || pick(proj, "title") || proj.id)}
+              category={String(proj.category || "")}
+            />
+          )}
         </div>
 
-        <div className="pd-body">
-          <span className="pd-category">{proj.category}</span>
-          <h2 className="pd-title">{pick(proj, "title")}</h2>
+        <div className="p-6 sm:p-8">
+          <span className="font-mono text-[0.72rem] uppercase tracking-[0.14em] text-[#E0461D]">
+            {proj.category}
+          </span>
+          <h2
+            className="mt-2 text-2xl font-extrabold tracking-[-0.025em] text-[#F4F4F5] sm:text-3xl"
+            style={{ fontFamily: "var(--font-display)" }}
+          >
+            {pick(proj, "title")}
+          </h2>
 
-          <div className="pd-meta">
-            <div>
-              <span>{t("Vai trò", "Role")}</span>
-              <strong>{pick(proj, "role")}</strong>
+          <div className="mt-5 grid grid-cols-1 gap-px border border-white/[0.08] bg-white/[0.08] sm:grid-cols-3">
+            <div className="bg-[#0E0E11] p-3">
+              <span className="block font-mono text-[0.68rem] uppercase tracking-[0.12em] text-[#71717A]">
+                {t("Vai trò", "Role")}
+              </span>
+              <strong className="mt-1 block text-xs font-semibold text-[#F4F4F5]">
+                {pick(proj, "role")}
+              </strong>
             </div>
-            <div>
-              <span>{t("Bối cảnh", "Context")}</span>
-              <strong>{pick(proj, "client")}</strong>
+            <div className="bg-[#0E0E11] p-3">
+              <span className="block font-mono text-[0.68rem] uppercase tracking-[0.12em] text-[#71717A]">
+                {t("Bối cảnh", "Context")}
+              </span>
+              <strong className="mt-1 block text-xs font-semibold text-[#F4F4F5]">
+                {pick(proj, "client")}
+              </strong>
             </div>
-            <div>
-              <span>{t("Năm", "Year")}</span>
-              <strong>{proj.year}</strong>
+            <div className="bg-[#0E0E11] p-3">
+              <span className="block font-mono text-[0.68rem] uppercase tracking-[0.12em] text-[#71717A]">
+                {t("Năm", "Year")}
+              </span>
+              <strong className="mt-1 block font-mono text-xs font-semibold text-[#F4F4F5] tabular-nums">
+                {proj.year}
+              </strong>
             </div>
           </div>
 
           {proj.tech?.length ? (
-            <div className="pd-tech">
-              {proj.tech.map((t: string) => (
-                <span key={t}>{t}</span>
+            <div className="mt-5 flex flex-wrap gap-1.5">
+              {proj.tech.map((techItem: string) => (
+                <span
+                  key={techItem}
+                  className="rounded border border-white/[0.08] bg-[#18181C] px-2.5 py-1 font-mono text-[0.72rem] text-[#D4D4D8]"
+                >
+                  {techItem}
+                </span>
               ))}
             </div>
           ) : null}
 
-          <div className="pd-text">
+          <div className="mt-5 space-y-3 text-sm leading-relaxed text-[#D4D4D8]">
             {paragraphs.map((p, i) => {
               const parts = p.split(/(https?:\/\/[^\s]+)/g);
               return (
@@ -1008,32 +1043,29 @@ function ProjectDetailModal({
                         href={part}
                         target="_blank"
                         rel="noopener noreferrer"
-                        style={{
-                          color: "#93c5fd",
-                          textDecoration: "underline",
-                          wordBreak: "break-all",
-                        }}
+                        className="break-all text-[#FF8C6B] underline decoration-[#E0461D]/60 underline-offset-2 hover:text-white"
                       >
                         {part}
                       </a>
                     ) : (
                       part
-                    )
+                    ),
                   )}
                 </p>
               );
             })}
           </div>
 
-          <div className="pd-actions">
+          <div className="mt-7 flex flex-wrap gap-3 border-t border-white/[0.08] pt-5">
             {proj.demo ? (
               <a
                 href={proj.demo}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="pd-btn pd-btn-primary"
+                className="wb-press inline-flex items-center gap-2 rounded-md bg-[#E0461D] px-4 py-2.5 text-sm font-semibold text-white no-underline hover:bg-[#F05228]"
               >
                 {pick(proj, "demoLabel") || t("Xem bản chạy thật", "View it live")}
+                <span aria-hidden="true">↗</span>
               </a>
             ) : null}
             {proj.link ? (
@@ -1041,12 +1073,13 @@ function ProjectDetailModal({
                 href={proj.link}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="pd-btn"
+                className="wb-press inline-flex items-center gap-2 rounded-md border border-white/[0.14] bg-[#18181C] px-4 py-2.5 text-sm font-semibold text-[#F4F4F5] no-underline hover:border-white/30"
               >
                 {primaryLinkLabel(proj.link, lang)}
+                <span aria-hidden="true">↗</span>
               </a>
             ) : (
-              <span className="pd-btn pd-btn-private">
+              <span className="inline-flex items-center rounded-md border border-white/[0.08] bg-[#0E0E11] px-4 py-2.5 font-mono text-xs text-[#71717A]">
                 {primaryLinkLabel(undefined, lang)}
               </span>
             )}
@@ -1226,31 +1259,46 @@ function ProjectThumbnail({
   alt: string;
   eager?: boolean;
 }) {
+  const [src, setSrc] = useState<string>(proj.image || "");
+  const [triedOg, setTriedOg] = useState(false);
+
+  useEffect(() => {
+    setSrc(proj.image || "");
+    setTriedOg(false);
+  }, [proj.image, proj.id]);
+
+  const showSvg = !src;
+
   return (
-    <div className="ps-thumb">
-      <img
-        src={proj.image}
-        alt={alt}
-        loading={eager ? "eager" : "lazy"}
-        decoding="async"
-        draggable={false}
-        className={`ps-thumb-img ${proj.id === "AI_Lab" ? "is-zoom" : ""} ${
-          ["DiemDanhQR", "supabase-multitenant-rls", "supabase-rls-check"].includes(proj.id) ? "is-fit-top" : ""
-        }`}
-        onError={(e) => {
-          const target = e.currentTarget;
-          const og = ghImage(proj.id);
-          // Thiếu ảnh local -> thử ảnh OpenGraph GitHub; nếu vẫn lỗi -> placeholder
-          if (!target.dataset.fallback && proj.id) {
-            target.dataset.fallback = "og";
-            target.src = og;
-          } else {
-            target.src = `https://placehold.co/600x338/111219/ffffff?text=${encodeURIComponent(
-              proj.shortName || proj.title
-            )}`;
-          }
-        }}
-      />
+    <div className="relative aspect-[16/9] w-full overflow-hidden border-b border-white/[0.08] bg-[#0E0E11] shadow-[inset_0_0_0_1px_rgba(255,255,255,0.04)]">
+      {showSvg ? (
+        <ProjectThumbSvg
+          id={String(proj.id || "")}
+          shortName={String(proj.shortName || proj.title || proj.id || "")}
+          category={String(proj.category || "")}
+        />
+      ) : (
+        <img
+          src={src}
+          alt={alt}
+          loading={eager ? "eager" : "lazy"}
+          decoding="async"
+          draggable={false}
+          className={`h-full w-full object-cover transition-transform duration-300 group-hover:scale-[1.02] ${
+            ["DiemDanhQR", "supabase-multitenant-rls", "supabase-rls-check"].includes(proj.id)
+              ? "object-top"
+              : "object-center"
+          }`}
+          onError={() => {
+            if (!triedOg && proj.id && proj.link?.includes("github.com")) {
+              setTriedOg(true);
+              setSrc(ghImage(proj.id));
+            } else {
+              setSrc("");
+            }
+          }}
+        />
+      )}
     </div>
   );
 }
@@ -1269,12 +1317,6 @@ export function ProjectSection() {
 
   const searchInputRef = useRef<HTMLInputElement>(null);
   const lastFocusRef = useRef<HTMLElement | null>(null);
-
-  // Tín hiệu hover của con trỏ chuột tuỳ chỉnh trên toàn site
-  const triggerCursorHover = (enter: boolean) => {
-    const eventName = enter ? "cursorHoverEnter" : "cursorHoverLeave";
-    window.dispatchEvent(new CustomEvent(eventName));
-  };
 
   const openProjectModal = (proj: any, triggerEl?: HTMLElement | null) => {
     lastFocusRef.current =
@@ -1422,1260 +1464,333 @@ export function ProjectSection() {
   const hasOddFeatured = featuredProjects.length % 2 === 1;
 
   return (
-    <>
-      {/* Khối style đóng gói phạm vi */}
-      <style>{`
-        *, *::before, *::after { box-sizing: border-box; }
-
-        .project-section-wrapper {
-          --ps-bg: #06070d;
-          --ps-surface: rgba(17, 18, 25, 0.9);
-          --ps-surface-solid: #111219;
-          --ps-surface-hover: #161824;
-          --ps-elevated: #252e42;
-          --ps-border: rgba(255, 255, 255, 0.08);
-          --ps-border-hover: rgba(142, 162, 255, 0.38);
-          --ps-accent: #8ea2ff;
-          --ps-accent-soft: rgba(142, 162, 255, 0.11);
-          --ps-accent-border: rgba(142, 162, 255, 0.24);
-          --ps-accent-text: #c3cdff;
-          --ps-cyan: #00a2ff;
-          --ps-amber: #f0932b;
-          --ps-font-display: 'Plus Jakarta Sans', 'Be Vietnam Pro', sans-serif;
-          --ps-font-body: 'Be Vietnam Pro', 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-          --ps-font-mono: 'Fira Code', ui-monospace, SFMono-Regular, Menlo, monospace;
-
-          position: relative;
-          min-height: 100vh;
-          width: 100%;
-          background-color: var(--ps-bg);
-          background-image: url('/IMG/background.jpeg');
-          background-size: cover;
-          background-position: center;
-          background-repeat: no-repeat;
-          background-attachment: fixed;
-          overflow-x: clip;
-          font-family: var(--ps-font-body);
-          color: #ffffff;
-        }
-
-        /* Lớp phủ tối làm dịu ảnh nền để chữ và hệ thống thẻ đọc rõ trên suốt chiều dài cuộn */
-        .project-section-wrapper::before {
-          content: '';
-          position: fixed;
-          inset: 0;
-          background:
-            radial-gradient(circle at 18% 12%, rgba(0, 162, 255, 0.09) 0%, transparent 46%),
-            radial-gradient(circle at 84% 18%, rgba(240, 147, 43, 0.06) 0%, transparent 42%),
-            linear-gradient(180deg, rgba(6, 7, 13, 0.78) 0%, rgba(6, 7, 13, 0.9) 55%, rgba(6, 7, 13, 0.96) 100%);
-          pointer-events: none;
-          z-index: 0;
-        }
-
-        .ps-shell {
-          position: relative;
-          z-index: 1;
-          width: min(1240px, 100%);
-          margin: 0 auto;
-          padding: 118px 28px 88px;
-        }
-
-        /* ===== TIÊU ĐỀ TRANG ===== */
-        .ps-hero {
-          display: flex;
-          flex-wrap: wrap;
-          align-items: flex-end;
-          justify-content: space-between;
-          gap: 18px 32px;
-          padding-bottom: 28px;
-          border-bottom: 1px solid var(--ps-border);
-          animation: psFadeUp 0.55s cubic-bezier(0.22, 1, 0.36, 1) both;
-        }
-
-        .ps-eyebrow {
-          display: inline-flex;
-          align-items: center;
-          gap: 8px;
-          font-family: var(--ps-font-mono);
-          font-size: 0.72rem;
-          font-weight: 500;
-          letter-spacing: 0.14em;
-          text-transform: uppercase;
-          color: var(--ps-accent);
-          margin: 0 0 10px;
-          font-variant-numeric: tabular-nums;
-        }
-
-        .ps-eyebrow-dot {
-          width: 7px;
-          height: 7px;
-          border-radius: 50%;
-          background: linear-gradient(135deg, var(--ps-cyan), var(--ps-amber));
-          box-shadow: 0 0 10px rgba(0, 162, 255, 0.6);
-        }
-
-        .ps-title {
-          font-family: var(--ps-font-display);
-          font-size: clamp(2rem, 3.6vw, 2.85rem);
-          font-weight: 800;
-          letter-spacing: -0.025em;
-          line-height: 1.2;
-          margin: 0;
-          color: #ffffff;
-        }
-
-        .ps-title-accent {
-          background: linear-gradient(90deg, var(--ps-cyan) 0%, var(--ps-accent) 52%, var(--ps-amber) 100%);
-          -webkit-background-clip: text;
-          background-clip: text;
-          -webkit-text-fill-color: transparent;
-        }
-
-        .ps-subtitle {
-          max-width: 520px;
-          margin: 0;
-          font-size: 0.92rem;
-          line-height: 1.6;
-          color: rgba(255, 255, 255, 0.66);
-        }
-
-        /* ===== CẤU TRÚC SECTION CHUNG ===== */
-        .ps-section {
-          margin-top: 38px;
-        }
-
-        .ps-section-all {
-          margin-top: 56px;
-          padding-top: 40px;
-          border-top: 1px solid var(--ps-border);
-        }
-
-        .ps-section-head {
-          display: flex;
-          flex-wrap: wrap;
-          align-items: flex-end;
-          justify-content: space-between;
-          gap: 14px 24px;
-          margin-bottom: 20px;
-        }
-
-        .ps-section-title-group {
-          display: flex;
-          flex-direction: column;
-          gap: 4px;
-        }
-
-        .ps-section-kicker {
-          font-family: var(--ps-font-mono);
-          font-size: 0.68rem;
-          font-weight: 500;
-          letter-spacing: 0.14em;
-          text-transform: uppercase;
-          color: rgba(255, 255, 255, 0.45);
-          font-variant-numeric: tabular-nums;
-        }
-
-        .ps-section-title {
-          font-family: var(--ps-font-display);
-          font-size: clamp(1.32rem, 2.2vw, 1.65rem);
-          font-weight: 800;
-          letter-spacing: -0.02em;
-          line-height: 1.3;
-          margin: 0;
-          color: #ffffff;
-        }
-
-        .ps-section-note {
-          margin: 0;
-          font-size: 0.84rem;
-          color: rgba(255, 255, 255, 0.56);
-          font-variant-numeric: tabular-nums;
-        }
-
-        /* ===== HÀNG FEATURED (THẺ LỚN Ở ĐẦU TRANG) ===== */
-        .ps-featured-grid {
-          display: grid;
-          grid-template-columns: repeat(2, minmax(0, 1fr));
-          gap: 22px;
-        }
-
-        /* ===== KHUNG THẺ DỰ ÁN DÙNG CHUNG ===== */
-        .ps-card {
-          position: relative;
-          display: flex;
-          flex-direction: column;
-          min-width: 0;
-          background: var(--ps-surface);
-          border: 1px solid var(--ps-border);
-          border-radius: 18px;
-          overflow: hidden;
-          backdrop-filter: blur(12px);
-          -webkit-backdrop-filter: blur(12px);
-          box-shadow: 0 14px 36px rgba(0, 0, 0, 0.36);
-          transition:
-            transform 0.26s cubic-bezier(0.22, 1, 0.36, 1),
-            border-color 0.24s ease,
-            background-color 0.24s ease,
-            box-shadow 0.26s ease;
-        }
-
-        .ps-card:hover {
-          transform: translateY(-3px);
-          background: var(--ps-surface-hover);
-          border-color: var(--ps-border-hover);
-          box-shadow: 0 22px 48px rgba(0, 0, 0, 0.54), 0 0 0 1px rgba(142, 162, 255, 0.14);
-        }
-
-        .ps-card-featured {
-          border-color: rgba(142, 162, 255, 0.18);
-          background: linear-gradient(180deg, rgba(22, 25, 38, 0.94) 0%, rgba(15, 16, 24, 0.95) 100%);
-        }
-
-        /* Chữ ký thị giác tinh gọn cho thẻ đầu bảng Featured: dải phổ mảnh 2px */
-        .ps-card-lead::before {
-          content: '';
-          position: absolute;
-          top: 0;
-          left: 0;
-          right: 0;
-          height: 2px;
-          background: linear-gradient(90deg, var(--ps-cyan) 0%, var(--ps-accent) 55%, var(--ps-amber) 100%);
-          z-index: 3;
-          pointer-events: none;
-        }
-
-        @media (min-width: 1024px) {
-          .ps-card-lead {
-            grid-column: 1 / -1;
-            display: grid;
-            grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
-            align-items: stretch;
-          }
-
-          .ps-card-lead .ps-thumb {
-            height: 100%;
-            min-height: 290px;
-            border-bottom: none;
-            border-right: 1px solid var(--ps-border);
-          }
-
-          .ps-card-lead .ps-card-body {
-            padding: 26px 28px;
-          }
-
-          .ps-card-lead .ps-card-title {
-            font-size: 1.42rem;
-          }
-        }
-
-        /* KHUNG THUMBNAIL 16:9 */
-        .ps-thumb {
-          width: 100%;
-          aspect-ratio: 16 / 9;
-          overflow: hidden;
-          background: #0a0b11;
-          border-bottom: 1px solid var(--ps-border);
-          flex-shrink: 0;
-        }
-
-        .ps-thumb-img {
-          width: 100%;
-          height: 100%;
-          object-fit: cover;
-          display: block;
-          transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1), filter 0.3s ease;
-        }
-
-        .ps-card:hover .ps-thumb-img {
-          transform: scale(1.035);
-        }
-
-        .ps-thumb-img.is-fit-top {
-          object-position: center top;
-        }
-
-        .ps-thumb-img.is-zoom {
-          transform: scale(1.42);
-          object-position: center top;
-        }
-
-        .ps-card:hover .ps-thumb-img.is-zoom {
-          transform: scale(1.47);
-        }
-
-        /* PHẦN THÂN THẺ (lưu ý: giữ position: static để .ps-card-cta::after phủ trọn .ps-card) */
-        .ps-card-body {
-          display: flex;
-          flex-direction: column;
-          flex: 1 1 auto;
-          min-width: 0;
-          padding: 16px 18px 18px;
-          gap: 8px;
-        }
-
-        .ps-card-featured .ps-card-body {
-          padding: 20px 22px 22px;
-          gap: 10px;
-        }
-
-        .ps-card-topline {
-          display: flex;
-          align-items: center;
-          justify-content: space-between;
-          gap: 10px;
-          min-width: 0;
-        }
-
-        .ps-card-category {
-          font-family: var(--ps-font-mono);
-          font-size: 0.67rem;
-          font-weight: 500;
-          letter-spacing: 0.08em;
-          text-transform: uppercase;
-          color: var(--ps-accent);
-          white-space: nowrap;
-          overflow: hidden;
-          text-overflow: ellipsis;
-          min-width: 0;
-        }
-
-        .ps-featured-badge {
-          flex-shrink: 0;
-          font-family: var(--ps-font-mono);
-          font-size: 0.64rem;
-          font-weight: 500;
-          letter-spacing: 0.08em;
-          text-transform: uppercase;
-          padding: 3px 8px;
-          border-radius: 999px;
-          background: rgba(0, 162, 255, 0.12);
-          border: 1px solid rgba(0, 162, 255, 0.28);
-          color: #8fd8ff;
-        }
-
-        .ps-card-title {
-          font-family: var(--ps-font-display);
-          font-size: 1.04rem;
-          font-weight: 700;
-          line-height: 1.36;
-          letter-spacing: -0.015em;
-          color: #ffffff;
-          margin: 0;
-          padding-top: 1px;
-          display: -webkit-box;
-          -webkit-line-clamp: 2;
-          line-clamp: 2;
-          -webkit-box-orient: vertical;
-          overflow: hidden;
-          overflow-wrap: anywhere;
-        }
-
-        .ps-card-featured .ps-card-title {
-          font-size: 1.22rem;
-          font-weight: 800;
-        }
-
-        .ps-card-desc {
-          font-size: 0.855rem;
-          line-height: 1.56;
-          color: rgba(255, 255, 255, 0.68);
-          margin: 0;
-          padding-top: 1px;
-          display: -webkit-box;
-          -webkit-line-clamp: 2;
-          line-clamp: 2;
-          -webkit-box-orient: vertical;
-          overflow: hidden;
-        }
-
-        .ps-card-featured .ps-card-desc {
-          font-size: 0.9rem;
-          -webkit-line-clamp: 3;
-          line-clamp: 3;
-          color: rgba(255, 255, 255, 0.74);
-        }
-
-        .ps-featured-context {
-          font-size: 0.78rem;
-          line-height: 1.45;
-          color: rgba(255, 255, 255, 0.5);
-          margin: 2px 0 0;
-          white-space: nowrap;
-          overflow: hidden;
-          text-overflow: ellipsis;
-        }
-
-        .ps-tech-list {
-          display: flex;
-          flex-wrap: wrap;
-          gap: 6px;
-          list-style: none;
-          padding: 2px 0 0;
-          margin: 0;
-        }
-
-        .ps-tech-chip {
-          font-family: var(--ps-font-mono);
-          font-size: 0.69rem;
-          font-weight: 500;
-          line-height: 1.2;
-          padding: 4px 9px;
-          border-radius: 999px;
-          background: var(--ps-accent-soft);
-          border: 1px solid var(--ps-accent-border);
-          color: var(--ps-accent-text);
-          max-width: 100%;
-          white-space: nowrap;
-          overflow: hidden;
-          text-overflow: ellipsis;
-        }
-
-        .ps-card-footer {
-          margin-top: auto;
-          padding-top: 12px;
-          border-top: 1px solid rgba(255, 255, 255, 0.06);
-          display: flex;
-          align-items: center;
-          justify-content: space-between;
-          gap: 10px;
-        }
-
-        .ps-card-status {
-          display: inline-flex;
-          align-items: center;
-          gap: 6px;
-          font-family: var(--ps-font-mono);
-          font-size: 0.69rem;
-          color: rgba(255, 255, 255, 0.52);
-          white-space: nowrap;
-          overflow: hidden;
-          text-overflow: ellipsis;
-        }
-
-        .ps-status-dot {
-          width: 6px;
-          height: 6px;
-          border-radius: 50%;
-          flex-shrink: 0;
-        }
-
-        .ps-status-dot.is-live {
-          background: #34d399;
-          box-shadow: 0 0 8px rgba(52, 211, 153, 0.65);
-        }
-
-        .ps-status-dot.is-open {
-          background: var(--ps-accent);
-        }
-
-        .ps-status-dot.is-private {
-          background: rgba(255, 255, 255, 0.34);
-        }
-
-        /* Nút chi tiết trải pseudo-element ::after phủ toàn bộ .ps-card:
-           cả thẻ vừa bấm được vừa nhận focus bàn phím chuẩn ngữ nghĩa mà không lồng <button>. */
-        .ps-card-cta {
-          appearance: none;
-          display: inline-flex;
-          align-items: center;
-          gap: 6px;
-          font-family: var(--ps-font-body);
-          font-size: 0.77rem;
-          font-weight: 700;
-          letter-spacing: 0.03em;
-          padding: 7px 13px;
-          border-radius: 9px;
-          border: 1px solid rgba(255, 255, 255, 0.13);
-          background: var(--ps-elevated);
-          color: #ffffff;
-          cursor: pointer;
-          flex-shrink: 0;
-          transition: background-color 0.2s ease, color 0.2s ease, border-color 0.2s ease;
-        }
-
-        .ps-card-cta::after {
-          content: '';
-          position: absolute;
-          inset: 0;
-          z-index: 2;
-          border-radius: inherit;
-        }
-
-        .ps-cta-arrow {
-          display: inline-block;
-          transition: transform 0.2s ease;
-        }
-
-        .ps-card:hover .ps-card-cta {
-          background: #ffffff;
-          color: #06070d;
-          border-color: #ffffff;
-        }
-
-        .ps-card:hover .ps-cta-arrow {
-          transform: translateX(3px);
-        }
-
-        .ps-card-cta:focus {
-          outline: none;
-        }
-
-        .ps-card-cta:focus-visible {
-          outline: 2px solid var(--ps-accent);
-          outline-offset: 2px;
-        }
-
-        .ps-card:has(.ps-card-cta:focus-visible) {
-          border-color: var(--ps-accent);
-          box-shadow: 0 0 0 2px var(--ps-accent), 0 22px 48px rgba(0, 0, 0, 0.6);
-        }
-
-        .ps-card:has(.ps-card-cta:focus-visible) .ps-card-cta {
-          outline: none;
-          background: #ffffff;
-          color: #06070d;
-          border-color: #ffffff;
-        }
-
-        /* ===== THANH TÌM KIẾM & BỘ LỌC CHIP ===== */
-        .ps-controls {
-          display: flex;
-          flex-direction: column;
-          gap: 14px;
-          margin-bottom: 24px;
-        }
-
-        .ps-search-row {
-          display: flex;
-          flex-wrap: wrap;
-          align-items: flex-end;
-          justify-content: space-between;
-          gap: 14px 20px;
-        }
-
-        .ps-search-field {
-          display: flex;
-          flex-direction: column;
-          gap: 6px;
-          width: min(400px, 100%);
-        }
-
-        .ps-search-label {
-          font-family: var(--ps-font-mono);
-          font-size: 0.7rem;
-          font-weight: 500;
-          letter-spacing: 0.08em;
-          text-transform: uppercase;
-          color: rgba(255, 255, 255, 0.62);
-        }
-
-        .ps-search-box {
-          position: relative;
-          display: flex;
-          align-items: center;
-          width: 100%;
-        }
-
-        .ps-search-icon {
-          position: absolute;
-          left: 13px;
-          width: 16px;
-          height: 16px;
-          color: rgba(255, 255, 255, 0.44);
-          pointer-events: none;
-        }
-
-        .ps-search-input {
-          width: 100%;
-          height: 42px;
-          padding: 0 38px 0 38px;
-          border-radius: 11px;
-          border: 1px solid rgba(255, 255, 255, 0.13);
-          background: rgba(17, 18, 25, 0.92);
-          color: #ffffff;
-          font-family: var(--ps-font-body);
-          font-size: 0.88rem;
-          user-select: text;
-          -webkit-user-select: text;
-          transition: border-color 0.2s ease, box-shadow 0.2s ease, background-color 0.2s ease;
-        }
-
-        .ps-search-input::placeholder {
-          color: rgba(255, 255, 255, 0.38);
-        }
-
-        .ps-search-input::-webkit-search-cancel-button,
-        .ps-search-input::-webkit-search-decoration {
-          -webkit-appearance: none;
-          appearance: none;
-        }
-
-        .ps-search-input:hover {
-          border-color: rgba(255, 255, 255, 0.24);
-        }
-
-        .ps-search-input:focus {
-          outline: none;
-        }
-
-        .ps-search-input:focus-visible {
-          border-color: var(--ps-accent);
-          box-shadow: 0 0 0 2px rgba(142, 162, 255, 0.35);
-          background: #141622;
-        }
-
-        .ps-search-clear {
-          position: absolute;
-          right: 7px;
-          width: 28px;
-          height: 28px;
-          border-radius: 7px;
-          border: none;
-          background: rgba(255, 255, 255, 0.08);
-          color: rgba(255, 255, 255, 0.78);
-          font-size: 0.75rem;
-          display: inline-flex;
-          align-items: center;
-          justify-content: center;
-          cursor: pointer;
-          transition: background-color 0.2s ease, color 0.2s ease;
-        }
-
-        .ps-search-clear:hover {
-          background: rgba(255, 255, 255, 0.2);
-          color: #ffffff;
-        }
-
-        .ps-search-clear:focus-visible {
-          outline: 2px solid var(--ps-accent);
-          outline-offset: 2px;
-        }
-
-        .ps-filter-bar {
-          display: flex;
-          flex-wrap: wrap;
-          gap: 8px;
-        }
-
-        .ps-chip {
-          appearance: none;
-          display: inline-flex;
-          align-items: center;
-          gap: 8px;
-          min-height: 38px;
-          padding: 7px 14px;
-          border-radius: 999px;
-          border: 1px solid rgba(255, 255, 255, 0.12);
-          background: rgba(17, 18, 25, 0.82);
-          color: rgba(255, 255, 255, 0.76);
-          font-family: var(--ps-font-body);
-          font-size: 0.83rem;
-          font-weight: 600;
-          cursor: pointer;
-          transition:
-            background-color 0.2s ease,
-            border-color 0.2s ease,
-            color 0.2s ease,
-            transform 0.18s ease;
-        }
-
-        .ps-chip:hover {
-          border-color: rgba(255, 255, 255, 0.28);
-          color: #ffffff;
-          background: rgba(30, 34, 50, 0.9);
-        }
-
-        .ps-chip.is-active {
-          background: #ffffff;
-          color: #06070d;
-          border-color: #ffffff;
-          box-shadow: 0 6px 20px rgba(255, 255, 255, 0.14);
-        }
-
-        .ps-chip:focus-visible {
-          outline: 2px solid var(--ps-accent);
-          outline-offset: 3px;
-        }
-
-        .ps-chip-count {
-          font-family: var(--ps-font-mono);
-          font-size: 0.72rem;
-          font-weight: 500;
-          font-variant-numeric: tabular-nums;
-          padding: 1px 7px;
-          border-radius: 999px;
-          background: rgba(255, 255, 255, 0.09);
-          color: rgba(255, 255, 255, 0.72);
-        }
-
-        .ps-chip.is-active .ps-chip-count {
-          background: rgba(6, 7, 13, 0.12);
-          color: #06070d;
-          font-weight: 600;
-        }
-
-        /* ===== LƯỚI COMPACT CARDS (3 DESKTOP / 2 TABLET / 1 PHONE) ===== */
-        .ps-compact-grid {
-          display: grid;
-          grid-template-columns: repeat(3, minmax(0, 1fr));
-          gap: 20px;
-        }
-
-        /* ===== NÚT SHOW MORE & TRẠNG THÁI RỖNG ===== */
-        .ps-more-wrap {
-          margin-top: 32px;
-          display: flex;
-          flex-direction: column;
-          align-items: center;
-          gap: 10px;
-        }
-
-        .ps-more-btn {
-          appearance: none;
-          display: inline-flex;
-          align-items: center;
-          gap: 10px;
-          min-height: 44px;
-          padding: 11px 24px;
-          border-radius: 12px;
-          border: 1px solid rgba(142, 162, 255, 0.34);
-          background: var(--ps-elevated);
-          color: #ffffff;
-          font-family: var(--ps-font-body);
-          font-size: 0.88rem;
-          font-weight: 700;
-          cursor: pointer;
-          transition:
-            background-color 0.22s ease,
-            color 0.22s ease,
-            border-color 0.22s ease,
-            transform 0.2s ease;
-        }
-
-        .ps-more-btn:hover {
-          background: #ffffff;
-          color: #06070d;
-          border-color: #ffffff;
-          transform: translateY(-1px);
-        }
-
-        .ps-more-btn:focus-visible {
-          outline: 2px solid var(--ps-accent);
-          outline-offset: 3px;
-        }
-
-        .ps-more-badge {
-          font-family: var(--ps-font-mono);
-          font-size: 0.74rem;
-          font-weight: 500;
-          font-variant-numeric: tabular-nums;
-          padding: 2px 8px;
-          border-radius: 999px;
-          background: rgba(255, 255, 255, 0.12);
-        }
-
-        .ps-more-btn:hover .ps-more-badge {
-          background: rgba(6, 7, 13, 0.12);
-        }
-
-        .ps-empty-state {
-          padding: 48px 24px;
-          border-radius: 18px;
-          border: 1px dashed rgba(255, 255, 255, 0.18);
-          background: rgba(17, 18, 25, 0.78);
-          text-align: center;
-          display: flex;
-          flex-direction: column;
-          align-items: center;
-          gap: 10px;
-        }
-
-        .ps-empty-title {
-          font-family: var(--ps-font-display);
-          font-size: 1.14rem;
-          font-weight: 700;
-          color: #ffffff;
-          margin: 0;
-        }
-
-        .ps-empty-desc {
-          max-width: 440px;
-          margin: 0;
-          font-size: 0.88rem;
-          line-height: 1.55;
-          color: rgba(255, 255, 255, 0.6);
-        }
-
-        .ps-reset-btn {
-          margin-top: 8px;
-          appearance: none;
-          min-height: 40px;
-          padding: 9px 18px;
-          border-radius: 10px;
-          border: 1px solid rgba(255, 255, 255, 0.18);
-          background: #ffffff;
-          color: #06070d;
-          font-family: var(--ps-font-body);
-          font-size: 0.83rem;
-          font-weight: 700;
-          cursor: pointer;
-          transition: background-color 0.2s ease, border-color 0.2s ease;
-        }
-
-        .ps-reset-btn:hover {
-          background: #c9d4ff;
-          border-color: #c9d4ff;
-        }
-
-        .ps-reset-btn:focus-visible {
-          outline: 2px solid var(--ps-accent);
-          outline-offset: 3px;
-        }
-
-        /* ===== MODAL CHI TIẾT DỰ ÁN (GIỮ NGUYÊN PHONG CÁCH) ===== */
-        .pd-overlay {
-          position: fixed;
-          inset: 0;
-          z-index: 200;
-          background: rgba(4, 5, 9, 0.78);
-          backdrop-filter: blur(8px);
-          -webkit-backdrop-filter: blur(8px);
-          display: flex;
-          align-items: center;
-          justify-content: center;
-          padding: 32px 20px;
-          animation: pdFade 0.25s ease;
-        }
-
-        @keyframes pdFade {
-          from { opacity: 0; }
-          to   { opacity: 1; }
-        }
-
-        .pd-panel {
-          position: relative;
-          width: min(880px, 100%);
-          max-height: 88vh;
-          overflow-y: auto;
-          background: #12131a;
-          border: 1px solid rgba(255, 255, 255, 0.09);
-          border-radius: 20px;
-          box-shadow: 0 30px 80px rgba(0, 0, 0, 0.65);
-          animation: pdRise 0.3s cubic-bezier(0.25, 1, 0.5, 1);
-        }
-
-        @keyframes pdRise {
-          from { transform: translateY(18px); opacity: 0; }
-          to   { transform: translateY(0);    opacity: 1; }
-        }
-
-        .pd-close {
-          position: absolute;
-          top: 14px;
-          right: 14px;
-          z-index: 2;
-          width: 36px;
-          height: 36px;
-          border-radius: 50%;
-          border: 1px solid rgba(255, 255, 255, 0.15);
-          background: rgba(10, 11, 16, 0.72);
-          backdrop-filter: blur(6px);
-          color: #fff;
-          font-size: 0.9rem;
-          cursor: pointer;
-          transition: background 0.25s ease, transform 0.25s ease;
-        }
-
-        .pd-close:hover {
-          background: #ffffff;
-          color: #000000;
-          transform: rotate(90deg);
-        }
-
-        .pd-close:focus-visible {
-          outline: 2px solid #8ea2ff;
-          outline-offset: 2px;
-        }
-
-        .pd-banner {
-          width: 100%;
-          aspect-ratio: 1440 / 880;
-          overflow: hidden;
-          border-radius: 20px 20px 0 0;
-          background: #0c0d12;
-        }
-
-        .pd-banner img {
-          width: 100%;
-          height: 100%;
-          object-fit: cover;
-          display: block;
-        }
-
-        .pd-body { padding: 26px 32px 32px; }
-
-        .pd-category {
-          font-size: 0.7rem;
-          font-weight: 700;
-          letter-spacing: 2px;
-          color: #8ea2ff;
-        }
-
-        .pd-title {
-          font-size: 1.6rem;
-          font-weight: 800;
-          color: #fff;
-          margin: 6px 0 18px;
-          letter-spacing: -0.5px;
-        }
-
-        .pd-meta {
-          display: grid;
-          grid-template-columns: repeat(3, 1fr);
-          gap: 14px;
-          padding: 16px 0;
-          border-top: 1px solid rgba(255, 255, 255, 0.07);
-          border-bottom: 1px solid rgba(255, 255, 255, 0.07);
-        }
-
-        .pd-meta div { display: flex; flex-direction: column; gap: 3px; }
-
-        .pd-meta span {
-          font-size: 0.68rem;
-          letter-spacing: 1.2px;
-          text-transform: uppercase;
-          color: rgba(255, 255, 255, 0.4);
-        }
-
-        .pd-meta strong {
-          font-size: 0.88rem;
-          font-weight: 600;
-          color: rgba(255, 255, 255, 0.92);
-        }
-
-        .pd-tech {
-          display: flex;
-          flex-wrap: wrap;
-          gap: 8px;
-          margin: 18px 0 4px;
-        }
-
-        .pd-tech span {
-          font-size: 0.74rem;
-          font-weight: 600;
-          padding: 5px 11px;
-          border-radius: 999px;
-          background: rgba(142, 162, 255, 0.11);
-          border: 1px solid rgba(142, 162, 255, 0.22);
-          color: #c3cdff;
-        }
-
-        .pd-text {
-          margin-top: 18px;
-          font-size: 0.92rem;
-          line-height: 1.72;
-          color: rgba(255, 255, 255, 0.74);
-        }
-
-        .pd-text p { margin: 0 0 13px; }
-        .pd-text p:last-child { margin-bottom: 0; }
-
-        .pd-actions {
-          display: flex;
-          flex-wrap: wrap;
-          gap: 10px;
-          margin-top: 26px;
-        }
-
-        .pd-btn {
-          flex: 1 1 200px;
-          text-align: center;
-          padding: 12px 18px;
-          border-radius: 10px;
-          border: 1px solid rgba(255, 255, 255, 0.14);
-          background: #252e42;
-          color: #fff;
-          font-size: 0.8rem;
-          font-weight: 700;
-          letter-spacing: 1.2px;
-          text-transform: uppercase;
-          text-decoration: none;
-          transition: all 0.3s ease;
-        }
-
-        .pd-btn:hover { background: #fff; color: #000; }
-
-        .pd-btn:focus-visible {
-          outline: 2px solid #8ea2ff;
-          outline-offset: 3px;
-        }
-
-        .pd-btn-primary {
-          background: #fff;
-          color: #000;
-          border-color: #fff;
-        }
-
-        .pd-btn-primary:hover { background: #c9d4ff; border-color: #c9d4ff; }
-
-        .pd-btn-private {
-          background: transparent;
-          border-style: dashed;
-          border-color: rgba(255, 255, 255, 0.2);
-          color: rgba(255, 255, 255, 0.5);
-          cursor: default;
-        }
-
-        .pd-btn-private:hover {
-          background: transparent;
-          color: rgba(255, 255, 255, 0.5);
-        }
-
-        @keyframes psFadeUp {
-          from { opacity: 0; transform: translateY(14px); }
-          to   { opacity: 1; transform: translateY(0); }
-        }
-
-        /* ===== RESPONSIVE ===== */
-        @media (max-width: 1023px) {
-          .ps-shell {
-            padding: 104px 22px 72px;
-          }
-
-          .ps-compact-grid {
-            grid-template-columns: repeat(2, minmax(0, 1fr));
-            gap: 18px;
-          }
-
-          .ps-featured-grid {
-            grid-template-columns: repeat(2, minmax(0, 1fr));
-            gap: 18px;
-          }
-
-          .ps-card-lead {
-            grid-column: 1 / -1;
-          }
-        }
-
-        @media (max-width: 639px) {
-          .ps-shell {
-            padding: 96px 16px 60px;
-          }
-
-          .ps-featured-grid,
-          .ps-compact-grid {
-            grid-template-columns: 1fr;
-            gap: 16px;
-          }
-
-          .ps-card-lead {
-            grid-column: auto;
-          }
-
-          .ps-search-field {
-            width: 100%;
-          }
-
-          .pd-overlay { padding: 16px 12px; }
-          .pd-body { padding: 20px 20px 24px; }
-          .pd-title { font-size: 1.3rem; }
-          .pd-meta { grid-template-columns: 1fr; gap: 10px; }
-        }
-
-        /* ===== TÔN TRỌNG PREFERS-REDUCED-MOTION ===== */
-        @media (prefers-reduced-motion: reduce) {
-          .ps-hero,
-          .pd-overlay,
-          .pd-panel {
-            animation: none !important;
-          }
-
-          .ps-card,
-          .ps-thumb-img,
-          .ps-card-cta,
-          .ps-cta-arrow,
-          .ps-chip,
-          .ps-search-input,
-          .ps-search-clear,
-          .ps-more-btn,
-          .ps-reset-btn,
-          .pd-close,
-          .pd-btn {
-            transition: none !important;
-          }
-
-          .ps-card:hover,
-          .ps-more-btn:hover,
-          .pd-close:hover {
-            transform: none !important;
-          }
-
-          .ps-card:hover .ps-thumb-img {
-            transform: none !important;
-          }
-
-          .ps-card:hover .ps-thumb-img.is-zoom {
-            transform: scale(1.42) !important;
-          }
-        }
-      `}</style>
-
-      <div className="project-section-wrapper">
-        {/* Thanh điều hướng */}
-        <NavBar className="mix-blend-difference" />
-
-        <div className="ps-shell">
-          {/* Tiêu đề trang */}
-          <header className="ps-hero">
-            <div>
-              <p className="ps-eyebrow">
-                <span className="ps-eyebrow-dot" aria-hidden="true" />
+    <div className="relative min-h-screen bg-[#09090B] text-[#F4F4F5]">
+      <div aria-hidden="true" className="wb-dot-grid pointer-events-none fixed inset-0 z-0" />
+      <NavBar />
+
+      <div className="relative z-10 mx-auto max-w-[1320px] px-4 pb-24 pt-28 sm:px-6 lg:px-8">
+        {/* Page Header */}
+        <header className="mb-12 border-b border-white/[0.08] pb-8">
+          <p className="font-mono text-xs uppercase tracking-[0.16em] text-[#E0461D] tabular-nums">
+            {t(
+              `KHO DỰ ÁN · ${projectList.length} HỆ THỐNG`,
+              `PROJECT ARCHIVE · ${projectList.length} BUILDS`,
+            )}
+          </p>
+          <h1
+            className="mt-3 font-extrabold leading-[1.02] tracking-[-0.03em] text-[#F4F4F5]"
+            style={{
+              fontFamily: "var(--font-display)",
+              fontSize: "clamp(2.25rem, 4.6vw, 3.6rem)",
+            }}
+          >
+            {t("Dự án", "Selected")}{" "}
+            <span className="text-[#71717A]">{t("thực chiến", "& Archive")}</span>
+          </h1>
+          <p className="mt-4 max-w-[64ch] text-sm leading-relaxed text-[#A1A1AA] sm:text-base">
+            {t(
+              "Sản phẩm chạy thật trên App Store & Google Play, công cụ mã nguồn mở kiểm tra bảo mật Postgres RLS, MCP server cho AI agent và hệ thống tự động hoá dữ liệu.",
+              "Shipped App Store & Google Play builds, open-source Postgres RLS security tooling, AI agent MCP servers, and production data automation.",
+            )}
+          </p>
+        </header>
+
+        {/* 1. Featured Asymmetric Bento Grid */}
+        {featuredProjects.length > 0 && (
+          <section className="mb-16" aria-labelledby="ps-featured-heading">
+            <div className="mb-5 flex flex-wrap items-end justify-between gap-3">
+              <div>
+                <p className="font-mono text-[0.7rem] uppercase tracking-[0.14em] text-[#E0461D]">
+                  {t("CHỌN LỌC HÀNG ĐẦU", "SELECTED HIGHLIGHTS")}
+                </p>
+                <h2
+                  id="ps-featured-heading"
+                  className="mt-1 text-xl font-bold tracking-[-0.02em] text-[#F4F4F5] sm:text-2xl"
+                >
+                  {t("Dự án tiêu biểu", "Featured Projects")}
+                </h2>
+              </div>
+              <p className="font-mono text-xs text-[#71717A]">
                 {t(
-                  `Danh mục kỹ thuật · ${projectList.length} dự án`,
-                  `Engineering Index · ${projectList.length} builds`
+                  "Bấm bất kỳ thẻ nào để xem kiến trúc & kiểm thử",
+                  "Select any card for architecture & test breakdown",
                 )}
               </p>
-              <h1 className="ps-title">
-                {t("Dự án ", "Project ")}
-                <span className="ps-title-accent">
-                  {t("& Sản phẩm thực tế", "Showcase")}
-                </span>
-              </h1>
             </div>
-            <p className="ps-subtitle">
-              {t(
-                "Các công cụ kiểm tra bảo mật Postgres/Supabase, ứng dụng di động trên App Store & Google Play, cùng hệ thống tự động hoá Python.",
-                "Postgres/Supabase security tooling, App Store & Google Play mobile apps, edge booking systems, and Python data automation."
-              )}
-            </p>
-          </header>
 
-          {/* 1. Hàng dự án tiêu biểu (Featured) ở đầu trang */}
-          {featuredProjects.length > 0 ? (
-            <section
-              className="ps-section"
-              aria-labelledby="ps-featured-heading"
-            >
-              <div className="ps-section-head">
-                <div className="ps-section-title-group">
-                  <span className="ps-section-kicker">
-                    {t("Chọn lọc hàng đầu", "Selected Highlights")}
-                  </span>
-                  <h2 id="ps-featured-heading" className="ps-section-title">
-                    {t("Dự án tiêu biểu", "Featured Projects")}
-                  </h2>
-                </div>
-                <p className="ps-section-note">
-                  {t(
-                    "Bấm vào bất kỳ thẻ nào để đọc kiến trúc & kiểm thử chi tiết",
-                    "Select any card for architecture & testing breakdown"
-                  )}
-                </p>
-              </div>
+            <div className="grid grid-cols-1 gap-px border border-white/[0.08] bg-white/[0.08] md:grid-cols-2">
+              {featuredProjects.map((proj, idx) => {
+                const isLead = hasOddFeatured && idx === 0;
+                const titleText = String(pick(proj, "title") || "");
+                const thumbAlt = String(pick(proj, "shortName") || titleText);
+                const contextParts = [pick(proj, "role"), pick(proj, "client")].filter(Boolean);
 
-              <div className="ps-featured-grid">
-                {featuredProjects.map((proj, idx) => {
-                  const isLead = hasOddFeatured && idx === 0;
-                  const titleText = String(pick(proj, "title") || "");
-                  const thumbAlt = String(
-                    pick(proj, "shortName") || titleText
-                  );
-                  const contextParts = [
-                    pick(proj, "role"),
-                    pick(proj, "client"),
-                  ].filter(Boolean);
+                return (
+                  <article
+                    key={proj.id}
+                    className={`group flex flex-col bg-[#121215] shadow-[inset_0_1px_0_rgba(255,255,255,0.06)] transition-colors duration-200 hover:bg-[#18181C] ${
+                      isLead ? "md:col-span-2 lg:grid lg:grid-cols-[1.15fr_1fr]" : ""
+                    }`}
+                  >
+                    <ProjectThumbnail proj={proj} alt={thumbAlt} eager={idx < 2} />
 
-                  return (
-                    <article
-                      key={proj.id}
-                      className={`ps-card ps-card-featured ${
-                        isLead ? "ps-card-lead" : ""
-                      }`}
-                      onMouseEnter={() => triggerCursorHover(true)}
-                      onMouseLeave={() => triggerCursorHover(false)}
-                    >
-                      <ProjectThumbnail
-                        proj={proj}
-                        alt={thumbAlt}
-                        eager={idx < 2}
-                      />
-
-                      <div className="ps-card-body">
-                        <div className="ps-card-topline">
-                          <span className="ps-card-category">
+                    <div className="flex flex-1 flex-col justify-between p-5 sm:p-6">
+                      <div>
+                        <div className="flex flex-wrap items-center justify-between gap-2">
+                          <span className="font-mono text-[0.68rem] uppercase tracking-[0.12em] text-[#A1A1AA]">
                             {proj.category}
                           </span>
-                          <span className="ps-featured-badge">
+                          <span className="rounded border border-[#E0461D]/40 bg-[#E0461D]/12 px-2 py-0.5 font-mono text-[0.65rem] font-semibold uppercase tracking-[0.1em] text-[#FF8C6B]">
                             {t("Tiêu biểu", "Featured")}
                           </span>
                         </div>
 
-                        <h3 className="ps-card-title">{titleText}</h3>
-                        <p className="ps-card-desc">{pick(proj, "desc")}</p>
+                        <h3 className="mt-2.5 text-lg font-bold leading-snug tracking-[-0.02em] text-[#F4F4F5] sm:text-xl">
+                          {titleText}
+                        </h3>
+                        <p className="mt-2 line-clamp-3 text-sm leading-relaxed text-[#A1A1AA]">
+                          {pick(proj, "desc")}
+                        </p>
 
-                        {contextParts.length > 0 ? (
-                          <p className="ps-featured-context">
+                        {contextParts.length > 0 && (
+                          <p className="mt-3 font-mono text-[0.72rem] text-[#71717A]">
                             {contextParts.join(" · ")}
                           </p>
-                        ) : null}
+                        )}
 
                         {proj.tech?.length ? (
                           <ul
-                            className="ps-tech-list"
+                            className="mt-4 flex flex-wrap gap-1.5"
                             aria-label={t("Công nghệ", "Technologies")}
                           >
                             {proj.tech.slice(0, 5).map((techName: string) => (
-                              <li key={techName} className="ps-tech-chip">
+                              <li
+                                key={techName}
+                                className="rounded border border-white/[0.08] bg-[#0E0E11] px-2 py-0.5 font-mono text-[0.68rem] text-[#D4D4D8]"
+                              >
                                 {techName}
                               </li>
                             ))}
                           </ul>
                         ) : null}
+                      </div>
 
-                        <div className="ps-card-footer">
-                          <span className="ps-card-status">
-                            {proj.demo ? (
-                              <>
-                                <span
-                                  className="ps-status-dot is-live"
-                                  aria-hidden="true"
-                                />
-                                {t("Có bản chạy thật", "Live version")}
-                              </>
-                            ) : proj.link ? (
-                              <>
-                                <span
-                                  className="ps-status-dot is-open"
-                                  aria-hidden="true"
-                                />
-                                {t("Mã nguồn công khai", "Source public")}
-                              </>
-                            ) : (
-                              <>
-                                <span
-                                  className="ps-status-dot is-private"
-                                  aria-hidden="true"
-                                />
-                                {t("Mã nguồn nội bộ", "Private source")}
-                              </>
-                            )}
+                      <div className="mt-5 flex items-center justify-between gap-3 border-t border-white/[0.08] pt-4">
+                        <span className="inline-flex items-center gap-2 font-mono text-[0.72rem] text-[#A1A1AA]">
+                          <span
+                            className={`h-1.5 w-1.5 rounded-full ${
+                              proj.demo
+                                ? "bg-[#22C55E]"
+                                : proj.link
+                                  ? "bg-[#E0461D]"
+                                  : "bg-[#71717A]"
+                            }`}
+                            aria-hidden="true"
+                          />
+                          {proj.demo
+                            ? t("Có bản chạy thật", "Live version")
+                            : proj.link
+                              ? t("Mã nguồn công khai", "Source public")
+                              : t("Mã nguồn nội bộ", "Private source")}
+                        </span>
+
+                        <button
+                          type="button"
+                          className="wb-press inline-flex cursor-pointer items-center gap-1.5 rounded border border-white/[0.12] bg-[#0E0E11] px-3 py-1.5 font-mono text-xs font-medium text-[#F4F4F5] hover:border-[#E0461D]/60 hover:text-[#FF8C6B]"
+                          aria-label={`${titleText} — ${t("Xem chi tiết", "View details")}`}
+                          onClick={(e) => openProjectModal(proj, e.currentTarget)}
+                        >
+                          <span>{t("Xem chi tiết", "Inspect")}</span>
+                          <span aria-hidden="true">→</span>
+                        </button>
+                      </div>
+                    </div>
+                  </article>
+                );
+              })}
+            </div>
+          </section>
+        )}
+
+        {/* 2. Complete Archive with Filter & Search */}
+        <section aria-labelledby="ps-all-heading">
+          <div className="mb-6 flex flex-col gap-5 border-b border-white/[0.08] pb-6">
+            <div className="flex flex-col justify-between gap-4 md:flex-row md:items-end">
+              <div>
+                <p className="font-mono text-[0.7rem] uppercase tracking-[0.14em] text-[#E0461D]">
+                  {t("KHO LƯU TRỮ ĐẦY ĐỦ", "COMPLETE ARCHIVE")}
+                </p>
+                <h2
+                  id="ps-all-heading"
+                  className="mt-1 text-xl font-bold tracking-[-0.02em] text-[#F4F4F5] sm:text-2xl"
+                >
+                  {t("Tất cả dự án", "All projects")}
+                </h2>
+                <p className="mt-1 font-mono text-xs text-[#71717A] tabular-nums" aria-live="polite">
+                  {filteredProjects.length === 0
+                    ? t("0 dự án khớp bộ lọc", "0 matching projects")
+                    : t(
+                        `Đang hiển thị ${visibleProjects.length} / ${filteredProjects.length} dự án`,
+                        `Showing ${visibleProjects.length} of ${filteredProjects.length} projects`,
+                      )}
+                </p>
+              </div>
+
+              {/* Search input */}
+              <div className="w-full md:max-w-sm">
+                <label htmlFor="project-search-input" className="sr-only">
+                  {t("Tìm kiếm dự án", "Search projects")}
+                </label>
+                <div className="relative flex items-center">
+                  <svg
+                    className="pointer-events-none absolute left-3 h-4 w-4 text-[#71717A]"
+                    viewBox="0 0 20 20"
+                    fill="none"
+                    aria-hidden="true"
+                  >
+                    <path
+                      d="M14.167 14.167L17.5 17.5M15.833 9.167a6.667 6.667 0 11-13.333 0 6.667 6.667 0 0113.333 0z"
+                      stroke="currentColor"
+                      strokeWidth="1.7"
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                    />
+                  </svg>
+                  <input
+                    ref={searchInputRef}
+                    id="project-search-input"
+                    type="search"
+                    value={searchQuery}
+                    onChange={(e) => handleSearchChange(e.target.value)}
+                    placeholder={t(
+                      "Tên, mô tả, công nghệ, danh mục…",
+                      "Title, summary, tech, category…",
+                    )}
+                    autoComplete="off"
+                    spellCheck={false}
+                    className="w-full rounded-md border border-white/[0.1] bg-[#121215] py-2.5 pl-9 pr-9 text-sm text-[#F4F4F5] placeholder:text-[#52525B] focus:border-[#E0461D] focus:outline-none"
+                  />
+                  {searchQuery && (
+                    <button
+                      type="button"
+                      className="wb-press absolute right-2.5 flex h-6 w-6 cursor-pointer items-center justify-center rounded font-mono text-xs text-[#A1A1AA] hover:bg-white/10 hover:text-white"
+                      aria-label={t("Xoá từ khoá tìm kiếm", "Clear search")}
+                      onClick={() => {
+                        handleSearchChange("");
+                        searchInputRef.current?.focus();
+                      }}
+                    >
+                      ✕
+                    </button>
+                  )}
+                </div>
+              </div>
+            </div>
+
+            {/* Category filter bar */}
+            <div
+              className="flex flex-wrap gap-2"
+              role="group"
+              aria-label={t("Lọc dự án theo nhóm kỹ thuật", "Filter projects by category")}
+            >
+              {FILTER_GROUPS.map((group) => {
+                const isSelected = activeGroup === group.key;
+                return (
+                  <button
+                    key={group.key}
+                    type="button"
+                    aria-pressed={isSelected}
+                    onClick={() => handleSelectGroup(group.key)}
+                    className={`wb-press inline-flex cursor-pointer items-center gap-2 rounded-md border px-3 py-1.5 text-xs font-medium ${
+                      isSelected
+                        ? "border-[#E0461D] bg-[#E0461D] text-white"
+                        : "border-white/[0.1] bg-[#121215] text-[#A1A1AA] hover:border-white/[0.2] hover:bg-[#18181C] hover:text-[#F4F4F5]"
+                    }`}
+                  >
+                    <span>{t(group.labelVi, group.labelEn)}</span>
+                    <span
+                      className={`font-mono text-[0.7rem] tabular-nums ${
+                        isSelected ? "text-white/90" : "text-[#71717A]"
+                      }`}
+                    >
+                      {groupCounts[group.key]}
+                    </span>
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+
+          {visibleProjects.length > 0 ? (
+            <>
+              <div className="grid grid-cols-1 gap-px border border-white/[0.08] bg-white/[0.08] md:grid-cols-2 lg:grid-cols-3">
+                {visibleProjects.map((proj) => {
+                  const titleText = String(pick(proj, "title") || "");
+                  const thumbAlt = String(pick(proj, "shortName") || titleText);
+
+                  return (
+                    <article
+                      key={proj.id}
+                      className="group flex flex-col bg-[#121215] shadow-[inset_0_1px_0_rgba(255,255,255,0.06)] transition-colors duration-200 hover:bg-[#18181C]"
+                    >
+                      <ProjectThumbnail proj={proj} alt={thumbAlt} />
+
+                      <div className="flex flex-1 flex-col justify-between p-5">
+                        <div>
+                          <span className="font-mono text-[0.68rem] uppercase tracking-[0.12em] text-[#71717A]">
+                            {proj.category}
+                          </span>
+                          <h3 className="mt-2 text-base font-bold leading-snug tracking-[-0.015em] text-[#F4F4F5]">
+                            {titleText}
+                          </h3>
+                          <p className="mt-2 line-clamp-3 text-xs leading-relaxed text-[#A1A1AA]">
+                            {pick(proj, "desc")}
+                          </p>
+
+                          {proj.tech?.length ? (
+                            <ul
+                              className="mt-3.5 flex flex-wrap gap-1.5"
+                              aria-label={t("Công nghệ", "Technologies")}
+                            >
+                              {proj.tech.slice(0, 3).map((techName: string) => (
+                                <li
+                                  key={techName}
+                                  className="rounded border border-white/[0.08] bg-[#0E0E11] px-2 py-0.5 font-mono text-[0.66rem] text-[#A1A1AA]"
+                                >
+                                  {techName}
+                                </li>
+                              ))}
+                            </ul>
+                          ) : null}
+                        </div>
+
+                        <div className="mt-4 flex items-center justify-between gap-2 border-t border-white/[0.08] pt-3.5">
+                          <span className="inline-flex items-center gap-1.5 font-mono text-[0.7rem] text-[#A1A1AA]">
+                            <span
+                              className={`h-1.5 w-1.5 rounded-full ${
+                                proj.demo
+                                  ? "bg-[#22C55E]"
+                                  : proj.link
+                                    ? "bg-[#E0461D]"
+                                    : "bg-[#71717A]"
+                              }`}
+                              aria-hidden="true"
+                            />
+                            {proj.demo
+                              ? t("Chạy thật", "Live")
+                              : proj.link
+                                ? t("Công khai", "Public")
+                                : t("Nội bộ", "Private")}
                           </span>
 
                           <button
                             type="button"
-                            className="ps-card-cta"
-                            aria-label={`${titleText} — ${t(
-                              "Xem chi tiết",
-                              "View details"
-                            )}`}
-                            onClick={(e) =>
-                              openProjectModal(proj, e.currentTarget)
-                            }
+                            className="wb-press inline-flex cursor-pointer items-center gap-1 font-mono text-xs font-medium text-[#F4F4F5] hover:text-[#E0461D]"
+                            aria-label={`${titleText} — ${t("Xem chi tiết", "View details")}`}
+                            onClick={(e) => openProjectModal(proj, e.currentTarget)}
                           >
-                            <span>{t("Xem chi tiết", "View details")}</span>
-                            <span className="ps-cta-arrow" aria-hidden="true">
-                              →
-                            </span>
+                            <span>{t("Xem chi tiết", "Details")}</span>
+                            <span aria-hidden="true">→</span>
                           </button>
                         </div>
                       </div>
@@ -2683,276 +1798,50 @@ export function ProjectSection() {
                   );
                 })}
               </div>
-            </section>
-          ) : null}
 
-          {/* 2. Danh sách toàn bộ dự án (lọc theo nhóm + tìm kiếm + phân trang 9 thẻ) */}
-          <section
-            className="ps-section ps-section-all"
-            aria-labelledby="ps-all-heading"
-          >
-            <div className="ps-controls">
-              <div className="ps-search-row">
-                <div className="ps-section-title-group">
-                  <span className="ps-section-kicker">
-                    {t("Kho lưu trữ đầy đủ", "Complete Archive")}
-                  </span>
-                  <h2 id="ps-all-heading" className="ps-section-title">
-                    {t("Tất cả dự án", "All projects")}
-                  </h2>
-                  <p className="ps-section-note" aria-live="polite">
-                    {filteredProjects.length === 0
-                      ? t("0 dự án khớp bộ lọc", "0 matching projects")
-                      : t(
-                          `Đang hiển thị ${visibleProjects.length} / ${filteredProjects.length} dự án`,
-                          `Showing ${visibleProjects.length} of ${filteredProjects.length} projects`
-                        )}
-                  </p>
-                </div>
-
-                <div className="ps-search-field">
-                  <label
-                    htmlFor="project-search-input"
-                    className="ps-search-label"
+              {remainingCount > 0 && (
+                <div className="mt-8 flex justify-center">
+                  <button
+                    type="button"
+                    onClick={() => setVisibleCount((prev) => prev + PAGE_SIZE)}
+                    className="wb-press inline-flex cursor-pointer items-center gap-3 rounded-md border border-white/[0.12] bg-[#121215] px-5 py-2.5 text-sm font-semibold text-[#F4F4F5] shadow-[inset_0_1px_0_rgba(255,255,255,0.06)] hover:border-[#E0461D]/60 hover:bg-[#18181C]"
                   >
-                    {t("Tìm kiếm dự án", "Search projects")}
-                  </label>
-                  <div className="ps-search-box">
-                    <svg
-                      className="ps-search-icon"
-                      viewBox="0 0 20 20"
-                      fill="none"
-                      aria-hidden="true"
-                    >
-                      <path
-                        d="M14.167 14.167L17.5 17.5M15.833 9.167a6.667 6.667 0 11-13.333 0 6.667 6.667 0 0113.333 0z"
-                        stroke="currentColor"
-                        strokeWidth="1.7"
-                        strokeLinecap="round"
-                        strokeLinejoin="round"
-                      />
-                    </svg>
-                    <input
-                      ref={searchInputRef}
-                      id="project-search-input"
-                      type="search"
-                      value={searchQuery}
-                      onChange={(e) => handleSearchChange(e.target.value)}
-                      onMouseEnter={() => triggerCursorHover(true)}
-                      onMouseLeave={() => triggerCursorHover(false)}
-                      placeholder={t(
-                        "Tên, mô tả, công nghệ, danh mục…",
-                        "Title, summary, tech, category…"
-                      )}
-                      autoComplete="off"
-                      spellCheck={false}
-                      className="ps-search-input"
-                    />
-                    {searchQuery ? (
-                      <button
-                        type="button"
-                        className="ps-search-clear"
-                        aria-label={t("Xoá từ khoá tìm kiếm", "Clear search")}
-                        onMouseEnter={() => triggerCursorHover(true)}
-                        onMouseLeave={() => triggerCursorHover(false)}
-                        onClick={() => {
-                          triggerCursorHover(false);
-                          handleSearchChange("");
-                          searchInputRef.current?.focus();
-                        }}
-                      >
-                        ✕
-                      </button>
-                    ) : null}
-                  </div>
+                    <span>{t("Xem thêm dự án", "Load more builds")}</span>
+                    <span className="font-mono text-xs text-[#A1A1AA] tabular-nums">
+                      +{Math.min(PAGE_SIZE, remainingCount)} ·{" "}
+                      {t(`còn ${remainingCount}`, `${remainingCount} left`)}
+                    </span>
+                  </button>
                 </div>
-              </div>
-
-              {/* Thanh chip lọc theo nhóm kèm số lượng */}
-              <div
-                className="ps-filter-bar"
-                role="group"
-                aria-label={t(
-                  "Lọc dự án theo nhóm kỹ thuật",
-                  "Filter projects by category"
+              )}
+            </>
+          ) : (
+            <div
+              className="border border-white/[0.08] bg-[#121215] p-10 text-center"
+              role="status"
+            >
+              <h3 className="text-base font-bold text-[#F4F4F5]">
+                {t("Không có dự án nào khớp điều kiện", "No projects match your filter")}
+              </h3>
+              <p className="mx-auto mt-2 max-w-md text-sm text-[#A1A1AA]">
+                {t(
+                  "Thử xoá bớt từ khoá tìm kiếm hoặc chuyển bộ lọc về Tất cả để xem lại toàn bộ danh sách dự án.",
+                  "Try a shorter keyword or switch the category filter back to All to browse every build.",
                 )}
+              </p>
+              <button
+                type="button"
+                onClick={handleResetFilters}
+                className="wb-press mt-5 inline-flex cursor-pointer items-center rounded-md bg-[#E0461D] px-4 py-2 text-xs font-semibold text-white hover:bg-[#F05228]"
               >
-                {FILTER_GROUPS.map((group) => {
-                  const isSelected = activeGroup === group.key;
-                  return (
-                    <button
-                      key={group.key}
-                      type="button"
-                      aria-pressed={isSelected}
-                      className={`ps-chip ${isSelected ? "is-active" : ""}`}
-                      onMouseEnter={() => triggerCursorHover(true)}
-                      onMouseLeave={() => triggerCursorHover(false)}
-                      onClick={() => handleSelectGroup(group.key)}
-                    >
-                      <span>{t(group.labelVi, group.labelEn)}</span>
-                      <span className="ps-chip-count">
-                        {groupCounts[group.key]}
-                      </span>
-                    </button>
-                  );
-                })}
-              </div>
+                {t("Đặt lại bộ lọc & tìm kiếm", "Reset filter & search")}
+              </button>
             </div>
-
-            {visibleProjects.length > 0 ? (
-              <>
-                <div className="ps-compact-grid">
-                  {visibleProjects.map((proj) => {
-                    const titleText = String(pick(proj, "title") || "");
-                    const thumbAlt = String(
-                      pick(proj, "shortName") || titleText
-                    );
-
-                    return (
-                      <article
-                        key={proj.id}
-                        className="ps-card ps-card-compact"
-                        onMouseEnter={() => triggerCursorHover(true)}
-                        onMouseLeave={() => triggerCursorHover(false)}
-                      >
-                        <ProjectThumbnail proj={proj} alt={thumbAlt} />
-
-                        <div className="ps-card-body">
-                          <span className="ps-card-category">
-                            {proj.category}
-                          </span>
-                          <h3 className="ps-card-title">{titleText}</h3>
-                          <p className="ps-card-desc">{pick(proj, "desc")}</p>
-
-                          {proj.tech?.length ? (
-                            <ul
-                              className="ps-tech-list"
-                              aria-label={t("Công nghệ", "Technologies")}
-                            >
-                              {proj.tech.slice(0, 3).map((techName: string) => (
-                                <li key={techName} className="ps-tech-chip">
-                                  {techName}
-                                </li>
-                              ))}
-                            </ul>
-                          ) : null}
-
-                          <div className="ps-card-footer">
-                            <span className="ps-card-status">
-                              {proj.demo ? (
-                                <>
-                                  <span
-                                    className="ps-status-dot is-live"
-                                    aria-hidden="true"
-                                  />
-                                  {t("Chạy thật", "Live")}
-                                </>
-                              ) : proj.link ? (
-                                <>
-                                  <span
-                                    className="ps-status-dot is-open"
-                                    aria-hidden="true"
-                                  />
-                                  {t("Công khai", "Public")}
-                                </>
-                              ) : (
-                                <>
-                                  <span
-                                    className="ps-status-dot is-private"
-                                    aria-hidden="true"
-                                  />
-                                  {t("Nội bộ", "Private")}
-                                </>
-                              )}
-                            </span>
-
-                            <button
-                              type="button"
-                              className="ps-card-cta"
-                              aria-label={`${titleText} — ${t(
-                                "Xem chi tiết",
-                                "View details"
-                              )}`}
-                              onClick={(e) =>
-                                openProjectModal(proj, e.currentTarget)
-                              }
-                            >
-                              <span>{t("Xem chi tiết", "View details")}</span>
-                              <span
-                                className="ps-cta-arrow"
-                                aria-hidden="true"
-                              >
-                                →
-                              </span>
-                            </button>
-                          </div>
-                        </div>
-                      </article>
-                    );
-                  })}
-                </div>
-
-                {remainingCount > 0 ? (
-                  <div className="ps-more-wrap">
-                    <button
-                      type="button"
-                      className="ps-more-btn"
-                      onMouseEnter={() => triggerCursorHover(true)}
-                      onMouseLeave={() => triggerCursorHover(false)}
-                      onClick={() => {
-                        if (remainingCount <= PAGE_SIZE) {
-                          triggerCursorHover(false);
-                        }
-                        setVisibleCount((prev) => prev + PAGE_SIZE);
-                      }}
-                    >
-                      <span>{t("Xem thêm", "Show more")}</span>
-                      <span className="ps-more-badge">
-                        +{Math.min(PAGE_SIZE, remainingCount)} ·{" "}
-                        {t(
-                          `còn ${remainingCount}`,
-                          `${remainingCount} remaining`
-                        )}
-                      </span>
-                    </button>
-                  </div>
-                ) : null}
-              </>
-            ) : (
-              <div className="ps-empty-state" role="status">
-                <h3 className="ps-empty-title">
-                  {t(
-                    "Không có dự án nào khớp điều kiện",
-                    "No projects match your filter"
-                  )}
-                </h3>
-                <p className="ps-empty-desc">
-                  {t(
-                    "Thử xoá bớt từ khoá tìm kiếm hoặc chuyển bộ lọc về Tất cả để xem lại toàn bộ danh sách dự án.",
-                    "Try a shorter keyword or switch the category filter back to All to browse every build."
-                  )}
-                </p>
-                <button
-                  type="button"
-                  className="ps-reset-btn"
-                  onMouseEnter={() => triggerCursorHover(true)}
-                  onMouseLeave={() => triggerCursorHover(false)}
-                  onClick={() => {
-                    triggerCursorHover(false);
-                    handleResetFilters();
-                  }}
-                >
-                  {t("Đặt lại bộ lọc & tìm kiếm", "Reset filter & search")}
-                </button>
-              </div>
-            )}
-          </section>
-        </div>
-
-        {detailProj ? (
-          <ProjectDetailModal proj={detailProj} onClose={closeProjectModal} />
-        ) : null}
+          )}
+        </section>
       </div>
-    </>
+
+      {detailProj && <ProjectDetailModal proj={detailProj} onClose={closeProjectModal} />}
+    </div>
   );
 }
