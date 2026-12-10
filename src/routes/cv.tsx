@@ -103,7 +103,7 @@ const T = {
       {
         name: "supabase-rls-check (mã nguồn mở MIT: Python, SQL, MCP)",
         tech: "github.com/Tthanh2k6/supabase-rls-check",
-        desc: "Truy vấn chỉ-đọc catalog Postgres, CLI Python và MCP server phát hiện 17 nhóm lỗi cấu hình (bảng tắt RLS, policy true, hàm SECURITY DEFINER gọi được bằng anon key, view bỏ qua RLS, bucket Storage public…) và khoá service_role lộ ở frontend. CI trên PostgreSQL 15 với lỗi cài sẵn (bắt đủ, không báo nhầm); 133 test; báo cáo HTML/MD + fix.sql bọc ROLLBACK. Có trên PyPI và GitHub Action; bán gói review trên Contra, skill trên Agensi.",
+        desc: "Truy vấn chỉ-đọc catalog Postgres, CLI Python và MCP server phát hiện 20 nhóm lỗi cấu hình (bảng tắt RLS, policy true, hàm SECURITY DEFINER gọi được bằng anon key, view bỏ qua RLS, bucket Storage public…) và khoá service_role lộ ở frontend. CI trên PostgreSQL 15 với lỗi cài sẵn (bắt đủ, không báo nhầm); 133 test; báo cáo HTML/MD + fix.sql bọc ROLLBACK. Có trên PyPI và GitHub Action; bán gói review trên Contra, skill trên Agensi.",
       },
       {
         name: "Race-safe salon booking (Cloudflare Workers, D1, Stripe)",
