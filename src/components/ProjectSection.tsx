@@ -13,18 +13,9 @@ const ghImage = (repo: string) =>
 // Ảnh chụp màn hình thật của từng dự án (đặt trong thư mục public IMG/).
 // Được ưu tiên hơn ảnh OpenGraph; nếu thiếu file, <img onError> sẽ tự rơi về ảnh GitHub.
 const REPO_IMAGES: Record<string, string> = {
-  "ai-automation-and-rag-toolkit": "/IMG/project-rag-toolkit.png",
-  "apify-b2b-lead-and-contact-enricher": "/IMG/project-apify-b2b.png",
-  "apify-ecommerce-price-and-stock-monitor": "/IMG/project-apify-ecommerce.png",
-  "apify-us-healthcare-clinic-contact-enricher": "/IMG/project-apify-healthcare.png",
-  "apify-multi-stop-route-and-distance-optimizer": "/IMG/project-apify-route.png",
-  "burgershop-pod-tool": "/IMG/project-pod-extension.png",
-  "web-scraping-showcase": "/IMG/project-scraping.png",
   "vn-sme-offline-tools": "/IMG/project-vn-sme-tools.png",
   DiemDanhQR: "/IMG/project-diemdanhqr.jpg",
   AI_Lab: "/IMG/project-ailab.png",
-  KNN: "/IMG/project-knn.png",
-  "H-c-AI-ML": "/IMG/project-aiml.png",
   Portfolio: "/IMG/project-portfolio.png",
   // Dự án private (không công khai code) — chỉ hiển thị ảnh demo, thả file vào public/IMG/
   AutoTool: "/IMG/project-autotool.png",
@@ -34,8 +25,6 @@ const REPO_IMAGES: Record<string, string> = {
   LichIUH: "/IMG/project-lichiuh.png",
   NoteMod: "/IMG/project-notemod.png",
   ToolPhone: "/IMG/project-toolphone.png",
-  Sothuchi: "/IMG/project-sothuchi.png",
-  "NCKH-PeopleCount": "/IMG/project-peoplecount.png",
   "supabase-multitenant-rls": "/IMG/project-multitenant-rls.png",
   "supabase-rls-check": "/IMG/project-supabase-rls-check.png",
 };
