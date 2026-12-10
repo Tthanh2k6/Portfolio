@@ -1,0 +1,179 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Chatbot trả lời khách, web đặt lịch, quản lý kho trên Google Sheets cho shop nhỏ | Trần Trung Thành</title>
+<meta name="description" content="Làm cho cửa hàng, spa, tiệm nail, shop online: chatbot fanpage tự trả lời khách 24/7, trang đặt lịch online, bảng quản lý kho, công nợ, chấm công trên Google Sheets. Giá rõ ràng từ 1.500.000đ, cọc 50%, bàn giao 3–4 ngày, nhắn Zalo 0372131320.">
+<link rel="canonical" href="https://trungthanhtran.vercel.app/dich-vu/">
+<meta property="og:title" content="Cho cửa hàng của anh/chị tự trả lời khách, tự nhận lịch, tự báo tồn kho">
+<meta property="og:description" content="Chatbot fanpage, web đặt lịch, quản lý kho và công nợ trên Google Sheets. Giá rõ ràng, cọc 50%, bàn giao 3–4 ngày.">
+<meta property="og:type" content="website">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "ProfessionalService",
+      "name": "Trần Trung Thành - Tự động hóa cho cửa hàng nhỏ",
+      "url": "https://trungthanhtran.vercel.app/dich-vu/",
+      "telephone": "+84372131320",
+      "email": "ttrungthanh90@gmail.com",
+      "areaServed": "VN",
+      "address": {"@type": "PostalAddress", "addressLocality": "TP. Hồ Chí Minh", "addressCountry": "VN"},
+      "makesOffer": [
+        {"@type":"Offer","name":"Trang đặt lịch online","price":"1500000","priceCurrency":"VND"},
+        {"@type":"Offer","name":"Chatbot fanpage trả lời khách bằng AI","price":"2490000","priceCurrency":"VND"},
+        {"@type":"Offer","name":"Quản lý kho / công nợ / chấm công trên Google Sheets","price":"1500000","priceCurrency":"VND"},
+        {"@type":"Offer","name":"Web giới thiệu 1–5 trang có form và nút Zalo","price":"1500000","priceCurrency":"VND"}
+      ]
+    },
+    {
+      "@type": "FAQPage",
+      "mainEntity": [
+        {"@type":"Question","name":"Làm chatbot trả lời tin nhắn fanpage tự động giá bao nhiêu?","acceptedAnswer":{"@type":"Answer","text":"Khoảng 2.490.000đ cài cho 1 shop. Anh/chị tự trả phí máy chủ và phí AI hằng tháng (tùy lượng tin nhắn, em ước tính trước cho anh/chị) và em hướng dẫn đăng ký."}},
+        {"@type":"Question","name":"Làm trang đặt lịch cho spa, tiệm nail mất bao lâu?","acceptedAnswer":{"@type":"Answer","text":"3–4 ngày, trọn gói 1.500.000đ, không thu phí năm, bảo hành 3 tháng. Cọc 50% khi bắt đầu, 50% khi anh/chị dùng thử thấy ổn."}},
+        {"@type":"Question","name":"Quản lý kho, công nợ bằng Google Sheets có cần biết Excel không?","acceptedAnswer":{"@type":"Answer","text":"Không cần. Em làm sẵn bảng và nút bấm, nhân viên chỉ nhập số. Tồn kho, công nợ tự tính và có thể báo về Zalo hoặc email mỗi sáng."}},
+        {"@type":"Question","name":"Thanh toán thế nào?","acceptedAnswer":{"@type":"Answer","text":"Cọc 50% khi bắt đầu, phần còn lại khi bàn giao và anh/chị đã dùng thử. Em bàn giao đủ tài khoản và hướng dẫn để anh/chị tự quản lý."}}
+      ]
+    }
+  ]
+}
+</script>
+<style>
+:root{--bg:#F4F8F2;--paper:#fff;--ink:#1B2A1F;--muted:#4B5B50;--line:#D6E2D3;--zalo:#0068FF;--sun:#F2B705;--leaf:#2E7D4F}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.65 "Be Vietnam Pro",system-ui,sans-serif}
+:focus-visible{outline:3px solid var(--zalo);outline-offset:2px}
+.wrap{max-width:1060px;margin:0 auto;padding:0 20px}
+header .wrap{display:flex;justify-content:space-between;align-items:center;height:62px}
+.brand{font-weight:800;font-size:18px;color:var(--ink);text-decoration:none}
+.zbtn{display:inline-flex;align-items:center;gap:8px;background:var(--zalo);color:#fff;text-decoration:none;font-weight:700;padding:12px 18px;border-radius:999px}
+.zbtn.small{padding:8px 14px;font-size:15px}
+.zbtn:hover{background:#0052CC}
+h1,h2,h3{line-height:1.15;letter-spacing:-.02em}
+h1{font-size:clamp(34px,5.6vw,58px);font-weight:800;margin:.15em 0 .3em;max-width:17ch}
+h2{font-size:clamp(26px,3.4vw,38px);font-weight:800;margin:0 0 .5em}
+h1 mark{background:linear-gradient(transparent 58%,var(--sun) 58%);color:inherit}
+.hero{display:grid;grid-template-columns:1.25fr 1fr;gap:40px;align-items:center;padding:34px 0 56px}
+.lede{font-size:19px;color:#2F3E34;max-width:46ch}
+.trust{display:flex;flex-wrap:wrap;gap:8px 18px;margin-top:18px;color:var(--muted);font-size:15px}
+.trust b{color:var(--ink)}
+/* Signature: tin nhắn lúc 2 giờ sáng */
+.phone{background:#E5EBF2;border:2px solid var(--ink);border-radius:26px;padding:16px;max-width:340px;margin:0 auto;box-shadow:8px 8px 0 var(--ink)}
+.phone .top{font-size:13px;color:var(--muted);display:flex;justify-content:space-between;margin-bottom:10px}
+.msg{max-width:84%;padding:10px 13px;border-radius:16px;margin:8px 0;font-size:15px;line-height:1.45}
+.in{background:#fff;border-bottom-left-radius:4px}
+.out{background:var(--zalo);color:#fff;margin-left:auto;border-bottom-right-radius:4px}
+.time{font-size:12px;color:var(--muted);text-align:center;margin:6px 0}
+section{padding:56px 0;border-top:1px solid var(--line)}
+.cards{display:grid;grid-template-columns:repeat(2,1fr);gap:20px}
+.card{background:var(--paper);border:1px solid var(--line);border-radius:18px;padding:24px;display:flex;flex-direction:column}
+.card h3{font-size:21px;margin:0 0 6px}
+.card .for{font-size:14px;color:var(--leaf);font-weight:600}
+.card ul{padding-left:20px;margin:10px 0 16px;color:#2F3E34}
+.price{margin-top:auto;display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}
+.price b{font-size:26px;font-weight:800}
+.price span{color:var(--muted);font-size:14px}
+.steps{display:grid;grid-template-columns:repeat(4,1fr);gap:18px;counter-reset:s;list-style:none;padding:0}
+.steps li{background:var(--paper);border:1px solid var(--line);border-radius:16px;padding:18px}
+.steps li::before{counter-increment:s;content:counter(s);display:inline-flex;width:34px;height:34px;border-radius:50%;background:var(--ink);color:#fff;align-items:center;justify-content:center;font-weight:800;margin-bottom:8px}
+.steps b{display:block}
+details{border-bottom:1px solid var(--line);padding:15px 0}
+summary{cursor:pointer;font-weight:700;font-size:18px;list-style:none}
+summary::-webkit-details-marker{display:none}
+.final{background:var(--ink);color:#fff;border-radius:22px;padding:34px;display:flex;flex-wrap:wrap;gap:18px;align-items:center;justify-content:space-between}
+.final h2{color:#fff;margin:0}
+footer{padding:28px 0;color:var(--muted);font-size:14px}
+.sticky{position:fixed;right:16px;bottom:16px;z-index:9;box-shadow:0 6px 20px rgba(0,0,0,.18)}
+@media (max-width:820px){.hero{grid-template-columns:1fr}.cards{grid-template-columns:1fr}.steps{grid-template-columns:1fr 1fr}}
+@media (max-width:480px){.steps{grid-template-columns:1fr}}
+@media (prefers-reduced-motion:no-preference){.msg{animation:up .5s cubic-bezier(.22,1,.36,1) both}.msg:nth-of-type(2){animation-delay:.35s}.msg:nth-of-type(3){animation-delay:.7s}.msg:nth-of-type(4){animation-delay:1.05s}@keyframes up{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}}
+</style>
+</head>
+<body>
+<header><div class="wrap">
+  <a class="brand" href="#">Thành · Tự động hóa cho shop</a>
+  <a class="zbtn small" href="https://zalo.me/0372131320">Nhắn Zalo</a>
+</div></header>
+
+<main>
+<div class="wrap hero">
+  <div>
+    <h1>Khách nhắn lúc 2 giờ sáng, <mark>shop vẫn trả lời</mark>.</h1>
+    <p class="lede">Em làm cho cửa hàng, spa, tiệm nail và shop online: chatbot tự trả lời fanpage, trang cho khách tự đặt lịch, bảng quản lý kho và công nợ trên Google Sheets. Anh/chị không cần biết kỹ thuật, chỉ cần dùng.</p>
+    <p style="margin-top:22px"><a class="zbtn" href="https://zalo.me/0372131320">Nhắn Zalo 0372 131 320</a></p>
+    <div class="trust"><span><b>Giá rõ ràng</b> trước khi làm</span><span><b>Cọc 50%</b>, còn lại khi dùng thử thấy ổn</span><span><b>3–4 ngày</b> là có</span></div>
+  </div>
+  <div class="phone" aria-label="Ví dụ chatbot trả lời khách lúc 2 giờ sáng">
+    <div class="top"><span>Fanpage của shop</span><span>02:07</span></div>
+    <div class="time">Hôm nay</div>
+    <div class="msg in">Shop ơi mai còn lịch làm nail lúc 10h không ạ?</div>
+    <div class="msg out">Dạ còn chị ơi. 10h mai còn 2 chỗ. Chị cho em xin tên và số điện thoại để giữ lịch nha.</div>
+    <div class="msg in">Lan, 0901 xxx xxx</div>
+    <div class="msg out">Dạ em giữ lịch 10h mai cho chị Lan rồi ạ. Hẹn gặp chị nha.</div>
+  </div>
+</div>
+
+<section><div class="wrap">
+  <h2>Anh/chị cần cái nào?</h2>
+  <div class="cards">
+    <div class="card">
+      <span class="for">Cho shop online, spa, quán</span>
+      <h3>Chatbot trả lời tin nhắn fanpage</h3>
+      <ul><li>Trả lời giá, giờ mở cửa, còn hàng không, kể cả nửa đêm</li><li>Hỏi tên, số điện thoại và ghi vào Google Sheets</li><li>Câu khó thì chuyển cho người thật</li></ul>
+      <div class="price"><b>~2.490.000đ</b><span>cài cho 1 shop · anh/chị tự trả phí máy chủ và phí AI hằng tháng</span></div>
+    </div>
+    <div class="card">
+      <span class="for">Cho spa, tiệm nail, phòng khám, studio</span>
+      <h3>Trang cho khách tự đặt lịch</h3>
+      <ul><li>Khách chọn dịch vụ, ngày giờ, để lại số điện thoại</li><li>Lịch mới báo về Zalo hoặc email của anh/chị</li><li>Không thu phí hằng năm, bảo hành 3 tháng</li></ul>
+      <div class="price"><b>1.500.000đ</b><span>trọn gói · 3–4 ngày</span></div>
+    </div>
+    <div class="card">
+      <span class="for">Cho cửa hàng, kho, đại lý</span>
+      <h3>Quản lý kho, công nợ, chấm công trên Google Sheets</h3>
+      <ul><li>Nhân viên chỉ nhập số, tồn kho và công nợ tự tính</li><li>Hàng sắp hết thì báo về Zalo mỗi sáng</li><li>Dùng trên điện thoại được, không cần cài phần mềm</li></ul>
+      <div class="price"><b>từ 1.500.000đ</b><span>1 bảng · 3–4 ngày · thêm phần thì báo giá thêm</span></div>
+    </div>
+    <div class="card">
+      <span class="for">Cho doanh nghiệp nhỏ chưa có web</span>
+      <h3>Web giới thiệu 1–5 trang</h3>
+      <ul><li>Có form liên hệ và nút Zalo để khách nhắn ngay</li><li>Xem tốt trên điện thoại</li><li>Bàn giao đủ, anh/chị tự sửa chữ và ảnh được</li></ul>
+      <div class="price"><b>1.500.000đ</b><span>trọn gói</span></div>
+    </div>
+  </div>
+  <p style="color:var(--muted);margin-top:16px">Việc khác (đối soát chuyến xe, đồng bộ đơn hàng, báo cáo tự động…) anh/chị nhắn em, em xem kỹ rồi báo giá.</p>
+</div></section>
+
+<section><div class="wrap">
+  <h2>Làm thế nào</h2>
+  <ol class="steps">
+    <li><b>Nhắn Zalo</b>Kể em nghe shop đang mất thời gian ở đâu.</li>
+    <li><b>Báo giá rõ ràng</b>Em gửi lại việc sẽ làm, giá và ngày bàn giao.</li>
+    <li><b>Cọc 50%</b>Em bắt đầu làm, gửi anh/chị xem giữa chừng.</li>
+    <li><b>Dùng thử rồi trả nốt</b>Thấy chạy ổn mới thanh toán phần còn lại.</li>
+  </ol>
+</div></section>
+
+<section><div class="wrap" style="max-width:820px">
+  <h2>Câu hỏi hay gặp</h2>
+  <details><summary>Làm chatbot trả lời tin nhắn fanpage tự động giá bao nhiêu?</summary><p>Khoảng 2.490.000đ cài cho 1 shop. Anh/chị tự trả phí máy chủ và phí AI hằng tháng (tùy lượng tin nhắn, em ước tính trước cho anh/chị) và em hướng dẫn đăng ký.</p></details>
+  <details><summary>Làm trang đặt lịch cho spa, tiệm nail mất bao lâu?</summary><p>3–4 ngày, trọn gói 1.500.000đ, không thu phí năm, bảo hành 3 tháng.</p></details>
+  <details><summary>Quản lý kho, công nợ bằng Google Sheets có cần biết Excel không?</summary><p>Không cần. Em làm sẵn bảng và nút bấm, nhân viên chỉ nhập số. Tồn kho, công nợ tự tính và có thể báo về Zalo hoặc email mỗi sáng.</p></details>
+  <details><summary>Thanh toán thế nào?</summary><p>Cọc 50% khi bắt đầu, phần còn lại khi bàn giao và anh/chị đã dùng thử. Em bàn giao đủ tài khoản và hướng dẫn để anh/chị tự quản lý.</p></details>
+</div></section>
+
+<section><div class="wrap">
+  <div class="final"><h2>Nhắn em mô tả việc của shop, em xem rồi báo giá.</h2><a class="zbtn" href="https://zalo.me/0372131320">Nhắn Zalo 0372 131 320</a></div>
+</div></section>
+</main>
+
+<footer><div class="wrap">Trần Trung Thành · TP. Hồ Chí Minh · <a href="mailto:ttrungthanh90@gmail.com">ttrungthanh90@gmail.com</a> · <a href="/">Hồ sơ</a></div></footer>
+<a class="zbtn small sticky" href="https://zalo.me/0372131320" aria-label="Nhắn Zalo">Zalo</a>
+</body>
+</html>
