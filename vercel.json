@@ -1,0 +1,6 @@
+{
+  "redirects": [
+    { "source": "/dich-vu", "destination": "https://lightwren.com/vi/", "permanent": true },
+    { "source": "/dich-vu/", "destination": "https://lightwren.com/vi/", "permanent": true }
+  ]
+}
